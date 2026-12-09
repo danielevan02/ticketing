@@ -1,0 +1,1301 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DevTicketing — UI Design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   DEVTICKETING — DESIGN SYSTEM
+   Arah desain: "Paper & Ink" — kertas hangat, tinta hitam, satu aksen
+   vermilion. Motif utama: potongan tiket (stub) berlubang/perforasi.
+   Semua warna/ukuran lewat CSS variable → pindahkan ke @theme di
+   frontend/app/app.css (Tailwind v4).
+   ===================================================================== */
+
+/* ---------- 1. TOKENS (light) ---------- */
+:root{
+  --font-display:"Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans:"Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --bg:#F3F1EC; --surface:#FFFFFF; --surface-2:#F9F8F5; --sunken:#ECE9E2;
+  --border:#E3DFD6; --border-strong:#CEC8BC;
+  --text:#191816; --text-2:#57534B; --text-3:#8A857B;
+  --ink:#191816; --ink-fg:#F7F5F0; --ink-hover:#34322D;
+  --accent:#E4572E; --accent-hover:#C9461F; --accent-soft:#FCEAE3; --accent-fg:#FFFFFF;
+  --danger:#CF2F3B; --danger-hover:#B12531; --danger-soft:#FBE7E8;
+  --success:#2E8550; --success-soft:#E2F2E8;
+
+  /* status — enum backend: open | in_progress | in_review | done */
+  --st-open:#2F64D1;     --st-open-bg:#E7EEFB;
+  --st-progress:#B26A05; --st-progress-bg:#FBEFD9;
+  --st-review:#7C4DDB;   --st-review-bg:#EFE8FC;
+  --st-done:#2E8550;     --st-done-bg:#E2F2E8;
+
+  /* priority — enum: low | medium | high | urgent */
+  --pr-low:#9A958B; --pr-medium:#2F64D1; --pr-high:#D9771A; --pr-urgent:#CF2F3B;
+
+  /* type — enum: bug | ui_ux | feature | improvement */
+  --ty-bug:#CF2F3B; --ty-ui_ux:#C2418F; --ty-feature:#2E8550; --ty-improvement:#2F64D1;
+
+  --r-xs:4px; --r-sm:6px; --r-md:10px; --r-lg:14px; --r-xl:20px; --r-full:999px;
+  --sh-1:0 1px 0 rgba(25,24,22,.03), 0 1px 2px rgba(25,24,22,.06);
+  --sh-2:0 1px 2px rgba(25,24,22,.05), 0 10px 28px -10px rgba(25,24,22,.16);
+  --sh-3:0 30px 80px -20px rgba(25,24,22,.35), 0 2px 6px rgba(25,24,22,.08);
+  --ring:0 0 0 3px color-mix(in srgb, var(--accent) 32%, transparent);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --sidebar-w:248px;
+  color-scheme:light;
+}
+
+/* ---------- 1b. TOKENS (dark) ---------- */
+:root[data-theme="dark"]{
+  --bg:#11100F; --surface:#1A1917; --surface-2:#1F1E1B; --sunken:#0C0B0A;
+  --border:#2B2925; --border-strong:#3B3833;
+  --text:#EEEBE5; --text-2:#ABA69C; --text-3:#77726A;
+  --ink:#EEEBE5; --ink-fg:#141311; --ink-hover:#D6D2CA;
+  --accent:#F0683F; --accent-hover:#FF7C55; --accent-soft:rgba(240,104,63,.14); --accent-fg:#141311;
+  --danger:#EF4D58; --danger-hover:#FF6670; --danger-soft:rgba(239,77,88,.14);
+  --success:#4CB97A; --success-soft:rgba(76,185,122,.14);
+  --st-open:#6E9BFF;     --st-open-bg:rgba(110,155,255,.13);
+  --st-progress:#F0AA3C; --st-progress-bg:rgba(240,170,60,.13);
+  --st-review:#AC8BFF;   --st-review-bg:rgba(172,139,255,.14);
+  --st-done:#4CB97A;     --st-done-bg:rgba(76,185,122,.13);
+  --pr-low:#77726A; --pr-medium:#6E9BFF; --pr-high:#F0963C; --pr-urgent:#EF4D58;
+  --ty-bug:#EF4D58; --ty-ui_ux:#E56BB5; --ty-feature:#4CB97A; --ty-improvement:#6E9BFF;
+  --sh-1:0 1px 0 rgba(0,0,0,.3);
+  --sh-2:0 1px 2px rgba(0,0,0,.4), 0 12px 32px -12px rgba(0,0,0,.6);
+  --sh-3:0 30px 80px -20px rgba(0,0,0,.8);
+  color-scheme:dark;
+}
+
+/* ---------- 2. BASE ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font-family:var(--font-sans); font-size:14px; line-height:1.5; color:var(--text);
+  background:var(--bg);
+  background-image:radial-gradient(color-mix(in srgb, var(--text) 7%, transparent) 1px, transparent 1px);
+  background-size:22px 22px;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{font-family:var(--font-display); margin:0; letter-spacing:-.02em; line-height:1.15}
+p{margin:0}
+[hidden]{display:none!important}
+a{color:inherit; text-decoration:none}
+button,input,select,textarea{font:inherit; color:inherit}
+.mono{font-family:var(--font-mono); font-feature-settings:"zero" 1}
+.muted{color:var(--text-2)} .subtle{color:var(--text-3)}
+.icon{width:16px; height:16px; flex:none; stroke:currentColor; fill:none; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round}
+.icon--sm{width:14px;height:14px} .icon--lg{width:20px;height:20px}
+::selection{background:var(--accent-soft); color:var(--text)}
+:focus-visible{outline:none; box-shadow:var(--ring); border-radius:var(--r-sm)}
+
+/* type scale */
+.t-display{font-family:var(--font-display); font-size:36px; font-weight:700; letter-spacing:-.035em; line-height:1.05}
+.t-h1{font-family:var(--font-display); font-size:28px; font-weight:700; letter-spacing:-.03em}
+.t-h2{font-family:var(--font-display); font-size:20px; font-weight:600}
+.t-h3{font-family:var(--font-display); font-size:16px; font-weight:600}
+.t-body{font-size:14px} .t-sm{font-size:13px} .t-xs{font-size:12px}
+.t-label{font-family:var(--font-mono); font-size:11px; font-weight:500; letter-spacing:.08em; text-transform:uppercase; color:var(--text-3)}
+
+/* ---------- 3. APP SHELL ---------- */
+.app{display:grid; grid-template-columns:var(--sidebar-w) 1fr; min-height:100vh}
+.sidebar{
+  position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:4px;
+  padding:18px 14px; border-right:1px solid var(--border); background:color-mix(in srgb, var(--surface) 70%, transparent);
+  backdrop-filter:blur(8px);
+}
+.brand{display:flex; align-items:center; gap:10px; padding:4px 8px 18px}
+.brand__mark{width:30px; height:30px; color:var(--accent)}
+.brand__name{font-family:var(--font-display); font-weight:800; font-size:17px; letter-spacing:-.03em}
+.brand__name span{color:var(--accent)}
+.nav__group{display:flex; flex-direction:column; gap:2px; margin-bottom:14px}
+.nav__label{padding:6px 10px 4px}
+.nav__item{
+  position:relative; display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:var(--r-sm);
+  color:var(--text-2); font-weight:500; cursor:pointer; transition:background .15s, color .15s;
+}
+.nav__item:hover{background:var(--sunken); color:var(--text)}
+.nav__item.is-active{background:var(--surface); color:var(--text); box-shadow:var(--sh-1), inset 0 0 0 1px var(--border)}
+.nav__item.is-active::before{content:""; position:absolute; left:-14px; top:8px; bottom:8px; width:3px; border-radius:0 3px 3px 0; background:var(--accent)}
+.nav__count{margin-left:auto; font-family:var(--font-mono); font-size:11px; color:var(--text-3)}
+.sidebar__foot{margin-top:auto; display:flex; flex-direction:column; gap:10px; padding-top:14px; border-top:1px dashed var(--border-strong)}
+
+.main{min-width:0; display:flex; flex-direction:column}
+.topbar{
+  position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:12px;
+  padding:12px 28px; border-bottom:1px solid var(--border);
+  background:color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter:blur(10px);
+}
+.crumbs{display:flex; align-items:center; gap:6px; color:var(--text-3); font-size:13px; min-width:0}
+.crumbs b{color:var(--text); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.topbar__right{margin-left:auto; display:flex; align-items:center; gap:8px}
+.content{padding:28px; max-width:1280px; width:100%; margin:0 auto}
+.page-head{display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:22px; flex-wrap:wrap}
+.page-head p{margin-top:6px}
+.screen{display:none}
+.screen.is-active{display:block}
+.mobile-only{display:none!important}
+
+/* staggered reveal saat ganti halaman */
+.screen.is-active .reveal > *{animation:rise .5s var(--ease) both}
+.screen.is-active .reveal > *:nth-child(2){animation-delay:.04s}
+.screen.is-active .reveal > *:nth-child(3){animation-delay:.08s}
+.screen.is-active .reveal > *:nth-child(4){animation-delay:.12s}
+.screen.is-active .reveal > *:nth-child(5){animation-delay:.16s}
+.screen.is-active .reveal > *:nth-child(n+6){animation-delay:.2s}
+@keyframes rise{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+</style>
+<style>
+/* =====================================================================
+   4. COMPONENTS — tiap blok = 1 reusable component di React
+   ===================================================================== */
+
+/* <Button variant="primary|secondary|ghost|danger|accent" size="sm|md|lg" icon> */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px; height:36px; padding:0 14px;
+  border-radius:var(--r-sm); border:1px solid transparent; font-weight:600; font-size:13.5px; cursor:pointer;
+  white-space:nowrap; transition:background .15s, border-color .15s, color .15s, transform .08s, box-shadow .15s;
+}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.5; cursor:not-allowed}
+.btn--primary{background:var(--ink); color:var(--ink-fg)}
+.btn--primary:hover{background:var(--ink-hover)}
+.btn--accent{background:var(--accent); color:var(--accent-fg); box-shadow:0 1px 0 rgba(255,255,255,.25) inset, 0 4px 14px -6px var(--accent)}
+.btn--accent:hover{background:var(--accent-hover)}
+.btn--secondary{background:var(--surface); border-color:var(--border); box-shadow:var(--sh-1)}
+.btn--secondary:hover{border-color:var(--border-strong); background:var(--surface-2)}
+.btn--ghost{background:transparent; color:var(--text-2)}
+.btn--ghost:hover{background:var(--sunken); color:var(--text)}
+.btn--danger{background:var(--danger); color:#fff}
+.btn--danger:hover{background:var(--danger-hover)}
+.btn--sm{height:30px; padding:0 10px; font-size:12.5px; gap:6px}
+.btn--lg{height:42px; padding:0 18px; font-size:14.5px}
+.btn--icon{width:36px; padding:0} .btn--icon.btn--sm{width:30px}
+.btn.is-loading{color:transparent!important; position:relative; pointer-events:none}
+.btn.is-loading::after{content:""; position:absolute; width:16px; height:16px; border-radius:50%; border:2px solid var(--ink-fg); border-right-color:transparent; animation:spin .7s linear infinite}
+.btn--secondary.is-loading::after{border-color:var(--text); border-right-color:transparent}
+@keyframes spin{to{transform:rotate(360deg)}}
+.kbd{font-family:var(--font-mono); font-size:11px; padding:1px 6px; border-radius:var(--r-xs); border:1px solid var(--border); background:var(--surface-2); color:var(--text-3)}
+
+/* <StatusBadge status> */
+.status{display:inline-flex; align-items:center; gap:6px; height:24px; padding:0 9px 0 8px; border-radius:var(--r-full); font-size:12px; font-weight:600; white-space:nowrap; color:var(--c); background:var(--c-bg)}
+.status::before{content:""; width:7px; height:7px; border-radius:50%; background:currentColor; box-shadow:0 0 0 2.5px color-mix(in srgb, currentColor 22%, transparent)}
+.status[data-s="open"]{--c:var(--st-open); --c-bg:var(--st-open-bg)}
+.status[data-s="in_progress"]{--c:var(--st-progress); --c-bg:var(--st-progress-bg)}
+.status[data-s="in_review"]{--c:var(--st-review); --c-bg:var(--st-review-bg)}
+.status[data-s="done"]{--c:var(--st-done); --c-bg:var(--st-done-bg)}
+.status[data-s="done"]::before{box-shadow:none}
+
+/* <PriorityIndicator priority> — 4 bar sinyal */
+.prio{display:inline-flex; align-items:center; gap:7px; font-size:12.5px; font-weight:500; color:var(--text-2); white-space:nowrap}
+.prio__bars{display:inline-flex; align-items:flex-end; gap:2px; height:12px}
+.prio__bars i{width:3px; border-radius:1px; background:var(--border-strong)}
+.prio__bars i:nth-child(1){height:4px} .prio__bars i:nth-child(2){height:7px} .prio__bars i:nth-child(3){height:10px} .prio__bars i:nth-child(4){height:12px}
+.prio[data-p="low"]{--c:var(--pr-low)} .prio[data-p="medium"]{--c:var(--pr-medium)} .prio[data-p="high"]{--c:var(--pr-high)} .prio[data-p="urgent"]{--c:var(--pr-urgent); color:var(--pr-urgent); font-weight:600}
+.prio[data-p="low"] i:nth-child(-n+1), .prio[data-p="medium"] i:nth-child(-n+2), .prio[data-p="high"] i:nth-child(-n+3), .prio[data-p="urgent"] i{background:var(--c)}
+
+/* <TypeTag type> */
+.type{display:inline-flex; align-items:center; gap:6px; height:24px; padding:0 8px; border-radius:var(--r-xs); font-size:12px; font-weight:500; color:var(--text-2); background:var(--surface-2); border:1px solid var(--border); white-space:nowrap}
+.type .icon{width:13px; height:13px; color:var(--c)}
+.type[data-t="bug"]{--c:var(--ty-bug)} .type[data-t="ui_ux"]{--c:var(--ty-ui_ux)} .type[data-t="feature"]{--c:var(--ty-feature)} .type[data-t="improvement"]{--c:var(--ty-improvement)}
+
+/* <TicketId id> */
+.tid{font-family:var(--font-mono); font-size:12px; font-weight:500; color:var(--text-3); letter-spacing:.01em; white-space:nowrap}
+
+/* <Avatar name size> + <UserChip> */
+.avatar{--size:24px; width:var(--size); height:var(--size); flex:none; display:inline-grid; place-items:center; border-radius:50%; font-size:calc(var(--size) * .42); font-weight:600; color:#fff; background:var(--av, #8A857B); font-family:var(--font-sans); letter-spacing:0}
+.avatar--lg{--size:32px} .avatar--sm{--size:20px}
+.avatar--empty{background:transparent; border:1.5px dashed var(--border-strong); color:var(--text-3)}
+.user{display:inline-flex; align-items:center; gap:8px; font-size:13px; white-space:nowrap; min-width:0}
+.user span{overflow:hidden; text-overflow:ellipsis}
+
+/* <Card> */
+.card{background:var(--surface); border:1px solid var(--border); border-radius:var(--r-lg); box-shadow:var(--sh-1)}
+.card__head{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 18px; border-bottom:1px solid var(--border)}
+.card__body{padding:18px}
+
+/* <StatCard label value delta tone> */
+.stats{display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:12px}
+.stat{position:relative; padding:16px 18px; overflow:hidden}
+.stat__value{font-family:var(--font-display); font-size:34px; font-weight:700; letter-spacing:-.04em; line-height:1; margin-top:12px}
+.stat__foot{margin-top:10px; display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-3)}
+.stat__bar{position:absolute; left:0; right:0; bottom:0; height:3px; background:var(--c, var(--accent))}
+.stat--hero{background:var(--ink); color:var(--ink-fg); border-color:var(--ink)}
+.stat--hero .t-label, .stat--hero .stat__foot{color:color-mix(in srgb, var(--ink-fg) 60%, transparent)}
+
+/* <Input> <Textarea> <Select> dibungkus <Field label hint error> */
+.field{display:flex; flex-direction:column; gap:6px; min-width:0}
+.field__label{display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600}
+.field__label em{font-style:normal; color:var(--accent)}
+.field__label .opt{margin-left:auto; font-weight:400; font-size:12px; color:var(--text-3)}
+.field__hint{font-size:12px; color:var(--text-3); display:flex; justify-content:space-between; gap:8px}
+.field__error{font-size:12px; color:var(--danger); display:none; align-items:center; gap:6px}
+.field.has-error .field__error{display:flex}
+.field.has-error .field__hint{display:none}
+.input,.select,.textarea{
+  width:100%; height:38px; padding:0 12px; border-radius:var(--r-sm); border:1px solid var(--border);
+  background:var(--surface); box-shadow:var(--sh-1); transition:border-color .15s, box-shadow .15s; outline:none;
+}
+.input::placeholder,.textarea::placeholder{color:var(--text-3)}
+.input:hover,.select:hover,.textarea:hover{border-color:var(--border-strong)}
+.input:focus,.select:focus,.textarea:focus{border-color:var(--accent); box-shadow:var(--ring)}
+.field.has-error .input,.field.has-error .textarea,.field.has-error .select{border-color:var(--danger); box-shadow:0 0 0 3px var(--danger-soft)}
+.input[readonly]{background:var(--surface-2); color:var(--text-2); cursor:not-allowed}
+.textarea{height:auto; min-height:120px; padding:10px 12px; resize:vertical; line-height:1.55}
+.select{appearance:none; padding-right:34px; cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238A857B' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 10px center}
+.input-group{position:relative; display:flex; align-items:center}
+.input-group .icon{position:absolute; left:11px; color:var(--text-3); pointer-events:none}
+.input-group .input{padding-left:34px}
+.input-group .kbd{position:absolute; right:8px}
+
+/* <OptionCards> — radio visual untuk type/priority */
+.options{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px}
+.option{position:relative}
+.option input{position:absolute; opacity:0; pointer-events:none}
+.option label{display:flex; flex-direction:column; align-items:flex-start; gap:8px; padding:10px 12px; border-radius:var(--r-md); border:1px solid var(--border); background:var(--surface); cursor:pointer; font-size:13px; font-weight:500; transition:border-color .15s, background .15s, box-shadow .15s}
+.option label:hover{border-color:var(--border-strong)}
+.option input:checked + label{border-color:var(--text); box-shadow:inset 0 0 0 1px var(--text); background:var(--surface-2)}
+.option input:focus-visible + label{box-shadow:var(--ring)}
+.option .icon{color:var(--c)}
+
+/* <SegmentedControl> */
+.seg{display:inline-flex; padding:3px; gap:2px; border-radius:var(--r-sm); background:var(--sunken); border:1px solid var(--border)}
+.seg button{display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px; border:0; border-radius:4px; background:transparent; color:var(--text-2); font-size:12.5px; font-weight:600; cursor:pointer}
+.seg button.is-active{background:var(--surface); color:var(--text); box-shadow:var(--sh-1)}
+
+/* <FilterChip> */
+.chips{display:flex; gap:6px; flex-wrap:wrap}
+.chip{display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 11px; border-radius:var(--r-full); border:1px solid var(--border); background:var(--surface); font-size:12.5px; font-weight:500; color:var(--text-2); cursor:pointer; transition:all .15s}
+.chip:hover{border-color:var(--border-strong); color:var(--text)}
+.chip.is-active{background:var(--ink); color:var(--ink-fg); border-color:var(--ink)}
+.chip .n{font-family:var(--font-mono); font-size:11px; opacity:.6}
+
+/* <Toolbar> */
+.toolbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px}
+.toolbar .input-group{width:220px}
+.toolbar__spacer{flex:1}
+
+/* <DataTable> */
+.table-wrap{overflow:hidden}
+.table{width:100%; border-collapse:separate; border-spacing:0}
+.table th{position:sticky; top:0; text-align:left; padding:10px 14px; background:var(--surface-2); border-bottom:1px solid var(--border); white-space:nowrap}
+.table th.sortable{cursor:pointer} .table th.sortable:hover{color:var(--text)}
+.table td{padding:12px 14px; border-bottom:1px solid var(--border); vertical-align:middle}
+.table tbody tr{cursor:pointer; transition:background .12s}
+.table tbody tr:hover{background:var(--surface-2)}
+.table tbody tr:last-child td{border-bottom:0}
+.table .col-title{width:44%}
+.cell-title{display:flex; flex-direction:column; gap:3px; min-width:0}
+.cell-title b{font-weight:600; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:440px}
+.cell-title small{display:flex; align-items:center; gap:8px}
+.table-foot{display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border-top:1px solid var(--border); font-size:12.5px; color:var(--text-3)}
+.row-actions{opacity:0; transition:opacity .12s}
+.table tbody tr:hover .row-actions{opacity:1}
+</style>
+<style>
+/* <KanbanBoard> <KanbanColumn status> <TicketCard ticket> */
+.board{display:grid; grid-template-columns:repeat(4, minmax(250px,1fr)); gap:14px; overflow-x:auto; padding-bottom:8px; align-items:start}
+.col{display:flex; flex-direction:column; gap:10px; padding:10px; border-radius:var(--r-lg); background:color-mix(in srgb, var(--sunken) 70%, transparent); border:1px solid var(--border); min-height:300px; transition:background .15s, border-color .15s}
+.col.is-over{background:var(--accent-soft); border-color:var(--accent); border-style:dashed}
+.col__head{display:flex; align-items:center; gap:8px; padding:4px 4px 2px; min-height:34px}
+.col__head .count{font-family:var(--font-mono); font-size:12px; color:var(--text-3)}
+.col__head .btn{margin-left:auto}
+.tcard{position:relative; display:flex; flex-direction:column; gap:10px; padding:12px 12px 12px 14px; border-radius:var(--r-md); background:var(--surface); border:1px solid var(--border); box-shadow:var(--sh-1); cursor:grab; transition:box-shadow .15s, transform .15s, border-color .15s}
+.tcard:hover{box-shadow:var(--sh-2); border-color:var(--border-strong); transform:translateY(-1px)}
+.tcard.is-dragging{opacity:.45; transform:rotate(1.5deg)}
+.tcard::before{content:""; position:absolute; left:-1px; top:12px; bottom:12px; width:3px; border-radius:0 3px 3px 0; background:var(--pc)}
+.tcard[data-p="low"]{--pc:var(--pr-low)} .tcard[data-p="medium"]{--pc:var(--pr-medium)} .tcard[data-p="high"]{--pc:var(--pr-high)} .tcard[data-p="urgent"]{--pc:var(--pr-urgent)}
+.tcard__top{display:flex; align-items:center; justify-content:space-between; gap:8px}
+.tcard__title{font-weight:600; font-size:13.5px; line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.tcard__foot{display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:10px; border-top:1px dashed var(--border)}
+
+/* <TicketStub> — header detail tiket dgn perforasi (motif utama) */
+.stub{position:relative; background:var(--surface); border:1px solid var(--border); border-radius:var(--r-xl); box-shadow:var(--sh-2)}
+.stub__head{padding:24px 28px 22px}
+.stub__perf{position:relative; height:0; border-top:1.5px dashed var(--border-strong); margin:0 22px}
+.stub__perf::before,.stub__perf::after{content:""; position:absolute; top:-12px; width:22px; height:22px; border-radius:50%; background:var(--bg); border:1px solid var(--border)}
+.stub__perf::before{left:-34px; clip-path:inset(0 0 0 50%)}
+.stub__perf::after{right:-34px; clip-path:inset(0 50% 0 0)}
+.stub__body{padding:22px 28px 28px}
+.stub__meta{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:14px}
+.prose{font-size:14.5px; line-height:1.7; color:var(--text); white-space:pre-wrap}
+
+.detail{display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:20px; align-items:start}
+.props{display:flex; flex-direction:column}
+.prop{display:grid; grid-template-columns:104px 1fr; align-items:center; gap:10px; min-height:44px; padding:6px 18px; border-bottom:1px solid var(--border)}
+.prop:last-child{border-bottom:0}
+.prop .select{height:32px; font-size:13px}
+.prop .t-label{font-size:10.5px}
+.ts{display:flex; flex-direction:column; gap:2px; font-size:13px}
+
+/* <Modal> / <Drawer> / <ConfirmDialog> */
+.overlay{position:fixed; inset:0; z-index:50; display:flex; background:color-mix(in srgb, #0c0b0a 45%, transparent); backdrop-filter:blur(3px); opacity:0; pointer-events:none; transition:opacity .2s}
+.overlay.is-open{opacity:1; pointer-events:auto}
+.drawer{margin-left:auto; width:min(560px, 100%); height:100%; display:flex; flex-direction:column; background:var(--surface); border-left:1px solid var(--border); box-shadow:var(--sh-3); transform:translateX(24px); transition:transform .28s var(--ease)}
+.overlay.is-open .drawer{transform:none}
+.drawer__head{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:20px 24px; border-bottom:1px solid var(--border)}
+.drawer__body{flex:1; overflow:auto; padding:22px 24px; display:flex; flex-direction:column; gap:18px}
+.drawer__foot{display:flex; align-items:center; gap:8px; padding:14px 24px; border-top:1px solid var(--border); background:var(--surface-2)}
+.drawer__foot .spacer{flex:1}
+.grid-2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+.dialog{margin:auto; width:min(420px, calc(100% - 32px)); background:var(--surface); border:1px solid var(--border); border-radius:var(--r-xl); box-shadow:var(--sh-3); padding:24px; transform:scale(.97); transition:transform .2s var(--ease)}
+.overlay.is-open .dialog{transform:none}
+.dialog__icon{width:42px; height:42px; display:grid; place-items:center; border-radius:12px; background:var(--danger-soft); color:var(--danger); margin-bottom:16px}
+.dialog__actions{display:flex; justify-content:flex-end; gap:8px; margin-top:22px}
+.quote{margin-top:14px; padding:10px 12px; border-radius:var(--r-sm); background:var(--surface-2); border:1px solid var(--border); display:flex; gap:10px; align-items:center}
+
+/* <Alert tone> — error banner dari API */
+.alert{display:flex; gap:10px; align-items:flex-start; padding:12px 14px; border-radius:var(--r-md); font-size:13px; border:1px solid}
+.alert--danger{background:var(--danger-soft); color:var(--danger); border-color:color-mix(in srgb, var(--danger) 25%, transparent)}
+.alert--info{background:var(--st-open-bg); color:var(--st-open); border-color:color-mix(in srgb, var(--st-open) 25%, transparent)}
+.alert b{display:block; color:inherit} .alert p{color:var(--text-2)}
+
+/* <Toast> */
+.toasts{position:fixed; right:20px; bottom:20px; z-index:80; display:flex; flex-direction:column; gap:8px}
+.toast{display:flex; align-items:center; gap:10px; min-width:280px; max-width:380px; padding:12px 14px; border-radius:var(--r-md); background:var(--ink); color:var(--ink-fg); box-shadow:var(--sh-3); font-size:13px; animation:toast-in .3s var(--ease)}
+.toast .dot{width:20px; height:20px; display:grid; place-items:center; border-radius:50%; background:var(--success); color:#fff; flex:none}
+.toast--error .dot{background:var(--danger)}
+.toast .mono{opacity:.6; font-size:12px}
+@keyframes toast-in{from{opacity:0; transform:translateY(10px) scale(.98)}}
+
+/* <EmptyState> <ErrorState> */
+.empty{display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px; padding:48px 24px}
+.empty__art{width:84px; height:84px; display:grid; place-items:center; border-radius:24px; background:var(--surface-2); border:1px dashed var(--border-strong); color:var(--text-3); margin-bottom:6px}
+.empty__art--danger{color:var(--danger); background:var(--danger-soft); border-color:color-mix(in srgb, var(--danger) 30%, transparent)}
+.empty p{max-width:340px}
+.empty .big{font-family:var(--font-display); font-size:56px; font-weight:800; letter-spacing:-.05em; line-height:1; color:var(--accent)}
+
+/* <Skeleton> */
+.sk{display:block; border-radius:var(--r-xs); background:linear-gradient(90deg, var(--sunken) 0%, color-mix(in srgb, var(--sunken) 40%, var(--surface)) 50%, var(--sunken) 100%); background-size:200% 100%; animation:shimmer 1.3s linear infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+
+/* <DropdownMenu> */
+.menu-wrap{position:relative}
+.menu{position:absolute; right:0; top:calc(100% + 6px); z-index:30; min-width:180px; padding:5px; border-radius:var(--r-md); background:var(--surface); border:1px solid var(--border); box-shadow:var(--sh-2); display:none}
+.menu.is-open{display:block}
+.menu button{display:flex; width:100%; align-items:center; gap:10px; padding:8px 10px; border:0; border-radius:var(--r-sm); background:transparent; font-size:13px; text-align:left; cursor:pointer; color:var(--text)}
+.menu button:hover{background:var(--sunken)}
+.menu button.danger{color:var(--danger)}
+.menu hr{border:0; border-top:1px solid var(--border); margin:4px 0}
+
+/* <ApiStatus> — GET /health */
+.api{display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:var(--r-sm); background:var(--surface); border:1px solid var(--border); font-size:12px}
+.api__dot{width:8px; height:8px; border-radius:50%; background:var(--success); box-shadow:0 0 0 0 var(--success); animation:pulse 2s infinite}
+.api.is-down .api__dot{background:var(--danger); animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb, var(--success) 50%, transparent)} 70%{box-shadow:0 0 0 7px transparent} 100%{box-shadow:0 0 0 0 transparent}}
+
+/* Overview widgets */
+.ov-grid{display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:16px; margin-top:16px}
+.dist{display:flex; height:10px; border-radius:var(--r-full); overflow:hidden; gap:2px; margin:14px 0 16px}
+.dist i{display:block; height:100%}
+.legend{display:grid; grid-template-columns:1fr 1fr; gap:10px 16px}
+.legend div{display:flex; align-items:center; gap:8px; font-size:13px}
+.legend div b{margin-left:auto; font-family:var(--font-mono); font-weight:500}
+.sw{width:10px; height:10px; border-radius:3px; flex:none}
+.list-rows{display:flex; flex-direction:column}
+.list-row{display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px; padding:12px 18px; border-bottom:1px solid var(--border); cursor:pointer; transition:background .12s}
+.list-row:hover{background:var(--surface-2)} .list-row:last-child{border-bottom:0}
+.list-row b{font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:block}
+
+/* ===== Design System page ===== */
+.ds-section{margin-bottom:40px}
+.ds-section > header{display:flex; align-items:baseline; gap:12px; margin-bottom:14px; padding-bottom:10px; border-bottom:1px dashed var(--border-strong)}
+.ds-section > header .num{font-family:var(--font-mono); color:var(--accent); font-size:12px}
+.ds-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:12px}
+.ds-item{padding:16px; display:flex; flex-direction:column; gap:12px}
+.ds-item .demo{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.ds-item code, .code{font-family:var(--font-mono); font-size:11.5px; color:var(--text-2); background:var(--surface-2); border:1px solid var(--border); padding:2px 6px; border-radius:var(--r-xs); overflow-wrap:anywhere}
+.swatches{display:grid; grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:10px}
+.swatch{border-radius:var(--r-md); overflow:hidden; border:1px solid var(--border); background:var(--surface)}
+.swatch i{display:block; height:56px; background:var(--c)}
+.swatch div{padding:8px 10px; display:flex; flex-direction:column; gap:2px}
+.swatch b{font-size:12.5px} .swatch span{font-family:var(--font-mono); font-size:11px; color:var(--text-3)}
+.map-table td, .map-table th{cursor:default!important}
+.map-table td{font-size:13px; vertical-align:top}
+.method{display:inline-block; min-width:54px; text-align:center; font-family:var(--font-mono); font-size:11px; font-weight:600; padding:2px 6px; border-radius:var(--r-xs); color:#fff}
+.method--get{background:var(--st-open)} .method--post{background:var(--st-done)} .method--patch{background:var(--st-progress)} .method--delete{background:var(--danger)}
+.states-grid{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px}
+.state-label{display:flex; align-items:center; justify-content:space-between; padding:10px 16px; border-bottom:1px solid var(--border)}
+
+/* ===== Responsive ===== */
+@media (max-width:1100px){ .stats{grid-template-columns:repeat(3,1fr)} .detail{grid-template-columns:1fr} .ov-grid{grid-template-columns:1fr} }
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  .sidebar{position:fixed; z-index:60; left:0; width:var(--sidebar-w); transform:translateX(-100%); transition:transform .25s var(--ease); background:var(--surface)}
+  .sidebar.is-open{transform:none; box-shadow:var(--sh-3)}
+  .mobile-only{display:inline-flex!important}
+  .content{padding:20px 16px} .topbar{padding:10px 16px}
+  .topbar .input-group, .topbar .hide-sm{display:none}
+  .stats{grid-template-columns:repeat(2,1fr)} .stat--hero{grid-column:1/-1}
+  .toolbar .input-group{width:100%}
+  .table .hide-sm{display:none} .cell-title b{max-width:200px}
+  .options{grid-template-columns:repeat(2,1fr)} .grid-2, .states-grid{grid-template-columns:1fr}
+  .stub__head,.stub__body{padding-left:18px; padding-right:18px}
+  .t-display{font-size:28px}
+}
+</style>
+</head>
+<body>
+<!-- ================= ICON SPRITE → jadikan <Icon name="..."/> ================= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+  <symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M14 5v2M14 11v2M14 17v2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-bug" viewBox="0 0 24 24"><rect x="8" y="6" width="8" height="14" rx="4"/><path d="M12 20v-9M8 13H4M20 13h-4M9.5 6.5 8 4M14.5 6.5 16 4M8.5 17 5 19M15.5 17l3.5 2M8.5 9.5 5 8M15.5 9.5 19 8"/></symbol>
+  <symbol id="i-ui_ux" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A5.7 5.7 0 0 0 22 9.7C22 5.4 17.5 2 12 2Z"/></symbol>
+  <symbol id="i-feature" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15v4M17 17h4"/></symbol>
+  <symbol id="i-improvement" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></symbol>
+  <symbol id="i-states" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="m2 2 20 20"/><path d="M5.8 5.8A7 7 0 0 0 7 19h11a4.5 4.5 0 0 0 2.4-.7M21.4 15.6A4.5 4.5 0 0 0 17.5 9h-1.3A7 7 0 0 0 9.4 4.4"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+</defs></svg>
+
+<div class="app">
+  <!-- ================= <Sidebar> ================= -->
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#/overview">
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M6 4h20a2 2 0 0 1 2 2v6a4 4 0 0 0 0 8v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6a4 4 0 0 0 0-8V6a2 2 0 0 1 2-2z"/><path d="M20 8v2.5M20 14.75v2.5M20 21.5V24" stroke="var(--bg)" stroke-width="2" stroke-linecap="round"/></svg>
+      <span class="brand__name">Dev<span>Ticketing</span></span>
+    </a>
+    <nav class="nav__group">
+      <div class="nav__label t-label">Workspace</div>
+      <a class="nav__item" data-nav="overview" href="#/overview"><svg class="icon"><use href="#i-overview"/></svg>Overview</a>
+      <a class="nav__item" data-nav="tickets" href="#/tickets"><svg class="icon"><use href="#i-list"/></svg>Semua Tiket<span class="nav__count" data-count="all"></span></a>
+      <a class="nav__item" data-nav="board" href="#/board"><svg class="icon"><use href="#i-board"/></svg>Board<span class="nav__count"></span></a>
+    </nav>
+    <nav class="nav__group">
+      <div class="nav__label t-label">Status</div>
+      <a class="nav__item" href="#/tickets?status=open"><span class="status" data-s="open" style="background:none;padding:0;height:auto"></span>Open<span class="nav__count" data-count="open"></span></a>
+      <a class="nav__item" href="#/tickets?status=in_progress"><span class="status" data-s="in_progress" style="background:none;padding:0;height:auto"></span>In Progress<span class="nav__count" data-count="in_progress"></span></a>
+      <a class="nav__item" href="#/tickets?status=in_review"><span class="status" data-s="in_review" style="background:none;padding:0;height:auto"></span>In Review<span class="nav__count" data-count="in_review"></span></a>
+      <a class="nav__item" href="#/tickets?status=done"><span class="status" data-s="done" style="background:none;padding:0;height:auto"></span>Done<span class="nav__count" data-count="done"></span></a>
+    </nav>
+    <nav class="nav__group">
+      <div class="nav__label t-label">Handoff desain</div>
+      <a class="nav__item" data-nav="system" href="#/system"><svg class="icon"><use href="#i-layers"/></svg>Design System</a>
+      <a class="nav__item" data-nav="states" href="#/states"><svg class="icon"><use href="#i-states"/></svg>UI States</a>
+    </nav>
+    <div class="sidebar__foot">
+      <div class="api" id="api-status" title="GET /health">
+        <span class="api__dot"></span>
+        <span><b>API</b> <span class="subtle" id="api-label">terhubung</span></span>
+        <span class="mono subtle" style="margin-left:auto;font-size:11px">/health</span>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn--secondary btn--sm" style="flex:1" id="theme-toggle"><svg class="icon icon--sm"><use href="#i-moon"/></svg><span>Mode gelap</span></button>
+        <button class="btn btn--secondary btn--sm btn--icon" id="api-toggle" title="Simulasikan API down"><svg class="icon icon--sm"><use href="#i-cloud-off"/></svg></button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <!-- ================= <Topbar> ================= -->
+    <header class="topbar">
+      <button class="btn btn--ghost btn--icon mobile-only" id="menu-btn" aria-label="Menu"><svg class="icon"><use href="#i-menu"/></svg></button>
+      <div class="crumbs" id="crumbs"></div>
+      <div class="topbar__right">
+        <label class="input-group" style="width:260px">
+          <svg class="icon"><use href="#i-search"/></svg>
+          <input class="input" id="global-search" placeholder="Cari tiket, ID, atau orang…" style="height:34px">
+          <span class="kbd">/</span>
+        </label>
+        <button class="btn btn--accent" data-action="create"><svg class="icon"><use href="#i-plus"/></svg><span class="hide-sm">Buat Tiket</span></button>
+      </div>
+    </header>
+
+    <main class="content">
+      <section class="screen" id="screen-overview"></section>
+      <section class="screen" id="screen-tickets"></section>
+      <section class="screen" id="screen-board"></section>
+      <section class="screen" id="screen-detail"></section>
+      <section class="screen" id="screen-states"></section>
+      <section class="screen" id="screen-system"></section>
+    </main>
+  </div>
+</div>
+
+<!-- ================= <TicketFormDrawer mode="create|edit"> ================= -->
+<div class="overlay" id="form-overlay" aria-hidden="true">
+  <form class="drawer" id="ticket-form" novalidate role="dialog" aria-modal="true" aria-labelledby="form-title">
+    <div class="drawer__head">
+      <div>
+        <div class="t-label" id="form-eyebrow">POST /api/v1/tickets</div>
+        <h2 class="t-h2" id="form-title" style="margin-top:6px">Buat tiket baru</h2>
+      </div>
+      <button type="button" class="btn btn--ghost btn--icon" data-close><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="drawer__body">
+      <div class="alert alert--danger" id="form-alert" hidden>
+        <svg class="icon"><use href="#i-alert"/></svg>
+        <div><b>400 · Validasi gagal</b><p id="form-alert-msg"></p></div>
+      </div>
+      <div class="field" data-field="title">
+        <label class="field__label" for="f-title">Judul <em>*</em></label>
+        <input class="input" id="f-title" name="title" maxlength="200" placeholder="Contoh: Tombol checkout tidak merespon di Safari">
+        <div class="field__hint"><span>Ringkas & spesifik, 4–200 karakter</span><span class="mono" data-counter="title">0/200</span></div>
+        <div class="field__error"><svg class="icon icon--sm"><use href="#i-alert"/></svg><span>Judul minimal 4 karakter</span></div>
+      </div>
+      <div class="field">
+        <span class="field__label">Tipe <em>*</em></span>
+        <div class="options" id="opt-type"></div>
+      </div>
+      <div class="field">
+        <span class="field__label">Prioritas <em>*</em></span>
+        <div class="options" id="opt-priority"></div>
+      </div>
+      <div class="field" data-field="description">
+        <label class="field__label" for="f-description">Deskripsi <em>*</em></label>
+        <textarea class="textarea" id="f-description" name="description" placeholder="Langkah reproduksi, hasil yang diharapkan, dan hasil aktual…"></textarea>
+        <div class="field__hint"><span>Minimal 10 karakter</span><span class="mono" data-counter="description">0</span></div>
+        <div class="field__error"><svg class="icon icon--sm"><use href="#i-alert"/></svg><span>Deskripsi minimal 10 karakter</span></div>
+      </div>
+      <div class="grid-2">
+        <div class="field" data-field="reporter">
+          <label class="field__label" for="f-reporter">Pelapor <em>*</em></label>
+          <input class="input" id="f-reporter" name="reporter" maxlength="100" placeholder="Nama pelapor">
+          <div class="field__hint" id="reporter-hint"><span>2–100 karakter</span></div>
+          <div class="field__error"><svg class="icon icon--sm"><use href="#i-alert"/></svg><span>Nama pelapor minimal 2 karakter</span></div>
+        </div>
+        <div class="field" data-field="assignee">
+          <label class="field__label" for="f-assignee">Assignee <span class="opt">opsional</span></label>
+          <input class="input" id="f-assignee" name="assignee" maxlength="100" placeholder="Belum di-assign" list="people">
+          <div class="field__hint"><span>Kosongkan jika belum ada</span></div>
+        </div>
+      </div>
+      <div class="field" data-field="status" id="status-field" hidden>
+        <label class="field__label" for="f-status">Status</label>
+        <select class="select" id="f-status" name="status"></select>
+        <div class="field__hint"><span>Hanya tersedia saat edit (PATCH)</span></div>
+      </div>
+      <datalist id="people"></datalist>
+    </div>
+    <div class="drawer__foot">
+      <span class="subtle t-xs hide-sm"><span class="kbd">Esc</span> tutup · <span class="kbd">⌘ Enter</span> simpan</span>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn--secondary" data-close>Batal</button>
+      <button type="submit" class="btn btn--primary" id="form-submit">Buat tiket</button>
+    </div>
+  </form>
+</div>
+
+<!-- ================= <ConfirmDialog tone="danger"> ================= -->
+<div class="overlay" id="confirm-overlay" aria-hidden="true">
+  <div class="dialog" role="alertdialog" aria-modal="true">
+    <div class="dialog__icon"><svg class="icon icon--lg"><use href="#i-trash"/></svg></div>
+    <h3 class="t-h2">Hapus tiket ini?</h3>
+    <p class="muted" style="margin-top:6px">Tiket akan dihapus permanen dan tidak bisa dikembalikan.</p>
+    <div class="quote" id="confirm-quote"></div>
+    <div class="dialog__actions">
+      <button class="btn btn--secondary" data-close>Batal</button>
+      <button class="btn btn--danger" id="confirm-ok"><svg class="icon"><use href="#i-trash"/></svg>Hapus tiket</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+<script>
+/* =====================================================================
+   DATA LAYER — enum & label harus sama dengan backend/internal/ticket/model.go
+   (di frontend: app/lib/ticket.ts)
+   ===================================================================== */
+const STATUS = [
+  {v:'open', l:'Open'}, {v:'in_progress', l:'In Progress'},
+  {v:'in_review', l:'In Review'}, {v:'done', l:'Done'}];
+const PRIORITY = [
+  {v:'low', l:'Low'}, {v:'medium', l:'Medium'}, {v:'high', l:'High'}, {v:'urgent', l:'Urgent'}];
+const TYPE = [
+  {v:'bug', l:'Bug', d:'Sesuatu rusak'}, {v:'ui_ux', l:'UI/UX', d:'Tampilan & alur'},
+  {v:'feature', l:'Feature', d:'Kemampuan baru'}, {v:'improvement', l:'Improvement', d:'Perbaiki yg ada'}];
+const label = (list, v) => (list.find(x => x.v === v) || {}).l || v;
+
+/* Mock: bentuk persis item dari GET /api/v1/tickets → { "data": Ticket[] } */
+const H = 3600e3, NOW = Date.now(), iso = off => new Date(NOW + off).toISOString();
+let tickets = [
+  {id:42, title:'Tombol checkout tidak merespon di Safari 17', type:'bug', priority:'urgent', status:'in_progress', reporter:'Rina Wulandari', assignee:'Bagas Pratama', createdAt:iso(-30*H), updatedAt:iso(-.4*H),
+   description:'Langkah reproduksi:\n1. Buka halaman /cart di Safari 17 (macOS & iOS)\n2. Tambahkan 1 produk lalu klik "Checkout"\n3. Tidak terjadi apa-apa, tidak ada error di UI\n\nDiharapkan: diarahkan ke halaman pembayaran.\nAktual: tombol diam. Console menampilkan "TypeError: structuredClone is not a function".'},
+  {id:41, title:'Halaman dashboard lambat saat data lebih dari 1.000 tiket', type:'improvement', priority:'high', status:'open', reporter:'Dimas Aditya', assignee:'', createdAt:iso(-5*H), updatedAt:iso(-5*H),
+   description:'Render awal dashboard butuh ~4 detik saat jumlah tiket > 1.000. Perlu pagination di endpoint list atau virtualisasi tabel.'},
+  {id:40, title:'Dark mode: kontras teks badge kurang terbaca', type:'ui_ux', priority:'medium', status:'in_review', reporter:'Sari Putri', assignee:'Nadia Kusuma', createdAt:iso(-52*H), updatedAt:iso(-3*H),
+   description:'Badge status "In Review" di dark mode punya rasio kontras 2.9:1, di bawah standar WCAG AA (4.5:1).'},
+  {id:39, title:'Export daftar tiket ke CSV', type:'feature', priority:'medium', status:'open', reporter:'Yoga Ramadhan', assignee:'', createdAt:iso(-70*H), updatedAt:iso(-70*H),
+   description:'Tim QA butuh export daftar tiket (dengan filter aktif) ke CSV untuk laporan mingguan.'},
+  {id:38, title:'Validasi email gagal untuk domain .co.id', type:'bug', priority:'high', status:'in_review', reporter:'Fajar Nugroho', assignee:'Bagas Pratama', createdAt:iso(-96*H), updatedAt:iso(-8*H),
+   description:'Regex validasi email menolak alamat seperti nama@perusahaan.co.id. Perlu ganti ke validator yang mendukung multi-level TLD.'},
+  {id:37, title:'Notifikasi email saat tiket di-assign', type:'feature', priority:'low', status:'open', reporter:'Ayu Lestari', assignee:'', createdAt:iso(-120*H), updatedAt:iso(-120*H),
+   description:'Kirim email ke assignee setiap kali sebuah tiket di-assign atau di-reassign ke mereka.'},
+  {id:36, title:'Spacing form login tidak konsisten di mobile', type:'ui_ux', priority:'low', status:'done', reporter:'Nadia Kusuma', assignee:'Sari Putri', createdAt:iso(-150*H), updatedAt:iso(-26*H),
+   description:'Jarak antar field 12px di iPhone SE tetapi 20px di Android. Samakan ke 16px.'},
+  {id:35, title:'Error 500 saat hapus tiket yang sudah dihapus', type:'bug', priority:'urgent', status:'open', reporter:'Bagas Pratama', assignee:'', createdAt:iso(-2*H), updatedAt:iso(-2*H),
+   description:'DELETE /api/v1/tickets/:id untuk ID yang tidak ada mengembalikan dua response JSON sekaligus (404 lalu 500) karena handler tidak return setelah error.'},
+  {id:34, title:'Tambah filter berdasarkan prioritas', type:'improvement', priority:'medium', status:'in_progress', reporter:'Rina Wulandari', assignee:'Dimas Aditya', createdAt:iso(-170*H), updatedAt:iso(-12*H),
+   description:'Tambahkan query param ?priority= di endpoint list agar filter tidak dilakukan di client.'},
+  {id:33, title:'Session logout otomatis setelah 5 menit', type:'bug', priority:'high', status:'done', reporter:'Yoga Ramadhan', assignee:'Fajar Nugroho', createdAt:iso(-200*H), updatedAt:iso(-48*H),
+   description:'Token refresh tidak terpanggil sehingga user ter-logout setelah 5 menit idle.'},
+  {id:32, title:'Onboarding tour untuk pengguna baru', type:'feature', priority:'low', status:'in_progress', reporter:'Ayu Lestari', assignee:'Nadia Kusuma', createdAt:iso(-240*H), updatedAt:iso(-30*H),
+   description:'Tour 4 langkah: buat tiket, ubah status, board, dan filter.'},
+  {id:31, title:'Ikon tipe tiket kurang jelas di board', type:'ui_ux', priority:'medium', status:'done', reporter:'Sari Putri', assignee:'Ayu Lestari', createdAt:iso(-300*H), updatedAt:iso(-72*H),
+   description:'Ikon bug dan improvement terlihat mirip di ukuran 12px. Ganti dengan ikon yang lebih kontras.'},
+];
+let nextId = 43;
+let apiUp = true;
+
+/* =====================================================================
+   UTILS (app/lib/format.ts)
+   ===================================================================== */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ticketCode = id => 'TKT-' + String(id).padStart(4, '0');
+const AV = ['#E4572E','#2F64D1','#2E8550','#7C4DDB','#B26A05','#C2418F','#0E8A8A','#57534B'];
+const initials = n => n.trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+const avColor = n => AV[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % AV.length];
+function relTime(s){
+  const m = Math.round((Date.now() - new Date(s)) / 60000);
+  if (m < 1) return 'baru saja'; if (m < 60) return m + ' mnt lalu';
+  const h = Math.round(m / 60); if (h < 24) return h + ' jam lalu';
+  const d = Math.round(h / 24); return d < 30 ? d + ' hari lalu' : fmtDate(s);
+}
+const fmtDate = s => new Intl.DateTimeFormat('id-ID', {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(s));
+const people = () => [...new Set(tickets.flatMap(t => [t.reporter, t.assignee]).filter(Boolean))].sort();
+const countBy = (k, v) => tickets.filter(t => t[k] === v).length;
+
+/* =====================================================================
+   COMPONENTS — tiap fungsi = 1 React component (props in → markup out)
+   ===================================================================== */
+const Icon = (n, cls = '') => `<svg class="icon ${cls}"><use href="#i-${n}"/></svg>`;
+const StatusBadge = s => `<span class="status" data-s="${s}">${label(STATUS, s)}</span>`;
+const PriorityIndicator = p => `<span class="prio" data-p="${p}"><span class="prio__bars"><i></i><i></i><i></i><i></i></span>${label(PRIORITY, p)}</span>`;
+const TypeTag = t => `<span class="type" data-t="${t}">${Icon(t)}${label(TYPE, t)}</span>`;
+const TicketId = id => `<span class="tid">${ticketCode(id)}</span>`;
+const Avatar = (name, size = '') => name
+  ? `<span class="avatar ${size ? 'avatar--' + size : ''}" style="--av:${avColor(name)}" title="${esc(name)}">${initials(name)}</span>`
+  : `<span class="avatar avatar--empty ${size ? 'avatar--' + size : ''}" title="Belum di-assign"><svg class="icon" style="width:11px;height:11px"><use href="#i-user"/></svg></span>`;
+const UserChip = (name, size = '') => `<span class="user">${Avatar(name, size)}<span class="${name ? '' : 'subtle'}">${name ? esc(name) : 'Belum di-assign'}</span></span>`;
+const Button = ({text = '', variant = 'secondary', size = '', icon, attrs = ''}) =>
+  `<button class="btn btn--${variant} ${size ? 'btn--' + size : ''} ${text ? '' : 'btn--icon'}" ${attrs}>${icon ? Icon(icon, size === 'sm' ? 'icon--sm' : '') : ''}${text}</button>`;
+const EmptyState = ({icon = 'inbox', title, text, action = '', tone = '', big = ''}) => `
+  <div class="empty">
+    ${big ? `<div class="big">${big}</div>` : `<div class="empty__art ${tone ? 'empty__art--' + tone : ''}">${Icon(icon, 'icon--lg')}</div>`}
+    <h3 class="t-h2">${title}</h3><p class="muted">${text}</p>${action}
+  </div>`;
+const RowMenu = id => `
+  <div class="menu-wrap" onclick="event.stopPropagation()">
+    ${Button({variant:'ghost', size:'sm', icon:'more', attrs:`data-menu="${id}" aria-label="Aksi"`})}
+    <div class="menu" id="menu-${id}">
+      <button data-action="open" data-id="${id}">${Icon('ticket')}Buka detail</button>
+      <button data-action="edit" data-id="${id}">${Icon('edit')}Edit tiket</button>
+      <button data-action="copy" data-id="${id}">${Icon('link')}Salin ID</button>
+      <hr><button class="danger" data-action="delete" data-id="${id}">${Icon('trash')}Hapus</button>
+    </div>
+  </div>`;
+const TicketRow = t => `
+  <tr data-go="${t.id}">
+    <td class="col-title"><div class="cell-title"><b>${esc(t.title)}</b><small>${TicketId(t.id)}${TypeTag(t.type)}</small></div></td>
+    <td>${StatusBadge(t.status)}</td>
+    <td>${PriorityIndicator(t.priority)}</td>
+    <td class="hide-sm">${UserChip(t.assignee)}</td>
+    <td class="hide-sm">${UserChip(t.reporter)}</td>
+    <td class="hide-sm subtle t-sm" title="${fmtDate(t.updatedAt)}">${relTime(t.updatedAt)}</td>
+    <td style="width:44px"><div class="row-actions">${RowMenu(t.id)}</div></td>
+  </tr>`;
+const TicketCard = t => `
+  <article class="tcard" draggable="true" data-p="${t.priority}" data-id="${t.id}" data-go="${t.id}">
+    <div class="tcard__top">${TicketId(t.id)}${PriorityIndicator(t.priority)}</div>
+    <div class="tcard__title">${esc(t.title)}</div>
+    <div class="tcard__foot">${TypeTag(t.type)}<span class="user">${Avatar(t.assignee, 'sm')}</span></div>
+  </article>`;
+const SkeletonRows = (n = 5) => Array.from({length:n}, () => `
+  <tr><td><span class="sk" style="width:70%;height:14px"></span><span class="sk" style="width:40%;height:10px;margin-top:8px"></span></td>
+  <td><span class="sk" style="width:86px;height:22px;border-radius:99px"></span></td><td><span class="sk" style="width:64px;height:12px"></span></td>
+  <td class="hide-sm"><span class="sk" style="width:110px;height:12px"></span></td><td class="hide-sm"><span class="sk" style="width:110px;height:12px"></span></td>
+  <td class="hide-sm"><span class="sk" style="width:60px;height:12px"></span></td><td></td></tr>`).join('');
+</script>
+<script>
+/* =====================================================================
+   API MOCK — di frontend: app/lib/api.ts (base http://localhost:8080/api/v1)
+   Response sukses: { data: ... }  ·  Response gagal: { error: "pesan" }
+   ===================================================================== */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const api = {
+  async call(fn){ await sleep(500); if (!apiUp) throw {status:503, error:'Tidak bisa terhubung ke server'}; return fn(); },
+  create: req => api.call(() => { const t = {...req, id: nextId++, status:'open', createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()}; tickets.unshift(t); return t; }),
+  update: (id, req) => api.call(() => { const t = tickets.find(x => x.id === id); if (!t) throw {status:404, error:'ticket not found'}; Object.assign(t, req, {updatedAt:new Date().toISOString()}); return t; }),
+  remove: id => api.call(() => { tickets = tickets.filter(x => x.id !== id); return {deleted:true}; }),
+};
+
+/* =====================================================================
+   SCREEN: OVERVIEW  (route: /)  — semua angka dihitung dari GET /tickets
+   ===================================================================== */
+function renderOverview(){
+  const active = tickets.filter(t => t.status !== 'done');
+  const attention = active.filter(t => t.priority === 'urgent' || (t.priority === 'high' && !t.assignee) || t.priority === 'high')
+    .sort((a, b) => PRIORITY.findIndex(p => p.v === b.priority) - PRIORITY.findIndex(p => p.v === a.priority)).slice(0, 5);
+  const recent = [...tickets].sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt)).slice(0, 5);
+  const pct = tickets.length ? Math.round(countBy('status', 'done') / tickets.length * 100) : 0;
+  const stColor = {open:'--st-open', in_progress:'--st-progress', in_review:'--st-review', done:'--st-done'};
+  const dist = (list, key, colorOf) => {
+    const total = tickets.length || 1;
+    return `<div class="dist">${list.map(x => `<i style="width:${countBy(key, x.v) / total * 100}%;background:var(${colorOf(x.v)})" title="${x.l}"></i>`).join('')}</div>
+      <div class="legend">${list.map(x => `<div><span class="sw" style="background:var(${colorOf(x.v)})"></span>${x.l}<b>${countBy(key, x.v)}</b></div>`).join('')}</div>`;
+  };
+  const greet = (h => h < 11 ? 'pagi' : h < 15 ? 'siang' : h < 19 ? 'sore' : 'malam')(new Date().getHours());
+  $('#screen-overview').innerHTML = `<div class="reveal">
+    <div class="page-head">
+      <div>
+        <div class="t-label">${new Intl.DateTimeFormat('id-ID', {weekday:'long', day:'numeric', month:'long', year:'numeric'}).format(new Date())}</div>
+        <h1 class="t-display" style="margin-top:10px">Selamat ${greet}, tim.<br><span class="subtle">${active.length} tiket masih berjalan.</span></h1>
+      </div>
+      <div style="display:flex;gap:8px">
+        <a class="btn btn--secondary" href="#/board">${Icon('board')}Buka board</a>
+        ${Button({text:'Buat tiket', variant:'primary', icon:'plus', attrs:'data-action="create"'})}
+      </div>
+    </div>
+    <div class="stats">
+      <div class="card stat stat--hero"><div class="t-label">Total tiket</div><div class="stat__value">${tickets.length}</div><div class="stat__foot">${pct}% selesai</div></div>
+      ${STATUS.map(s => `<a class="card stat" href="#/tickets?status=${s.v}" style="--c:var(${stColor[s.v]})">
+        ${StatusBadge(s.v)}<div class="stat__value">${countBy('status', s.v)}</div>
+        <div class="stat__foot">${Icon('chev', 'icon--sm')}Lihat tiket</div><span class="stat__bar"></span></a>`).join('')}
+    </div>
+    <div class="ov-grid">
+      <div class="card">
+        <div class="card__head"><div><h3 class="t-h3">Perlu perhatian</h3><p class="subtle t-sm">Prioritas urgent & high yang belum selesai</p></div><a class="btn btn--ghost btn--sm" href="#/tickets">Lihat semua${Icon('chev', 'icon--sm')}</a></div>
+        <div class="list-rows">${attention.length ? attention.map(t => `
+          <div class="list-row" data-go="${t.id}">${PriorityIndicator(t.priority)}
+            <div style="min-width:0"><b>${esc(t.title)}</b><span class="subtle t-xs">${ticketCode(t.id)} · ${label(TYPE, t.type)} · ${relTime(t.createdAt)}</span></div>
+            <div style="display:flex;gap:10px;align-items:center">${StatusBadge(t.status)}${Avatar(t.assignee)}</div>
+          </div>`).join('') : EmptyState({icon:'check', title:'Semua aman', text:'Tidak ada tiket urgent atau high yang terbuka.'})}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card__head"><h3 class="t-h3">Distribusi</h3><span class="t-label">${tickets.length} tiket</span></div>
+        <div class="card__body">
+          <div class="t-label">Berdasarkan tipe</div>${dist(TYPE, 'type', v => '--ty-' + v)}
+          <div class="t-label" style="margin-top:22px">Berdasarkan prioritas</div>${dist(PRIORITY, 'priority', v => '--pr-' + v)}
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card__head"><h3 class="t-h3">Baru diperbarui</h3><span class="t-label">sort by updatedAt</span></div>
+      <div class="list-rows">${recent.map(t => `
+        <div class="list-row" data-go="${t.id}">${Avatar(t.assignee || t.reporter)}
+          <div style="min-width:0"><b>${esc(t.title)}</b><span class="subtle t-xs">${ticketCode(t.id)} · diperbarui ${relTime(t.updatedAt)}</span></div>
+          ${StatusBadge(t.status)}
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* =====================================================================
+   SCREEN: TICKET LIST  (route: /tickets)  — GET /api/v1/tickets
+   Filter/sort di client karena endpoint list belum menerima query param
+   ===================================================================== */
+const filters = {q:'', status:'all', type:'all', priority:'all', sort:'updated'};
+function filtered(){
+  const q = filters.q.toLowerCase().trim();
+  const pr = v => PRIORITY.findIndex(p => p.v === v);
+  return tickets.filter(t =>
+      (filters.status === 'all' || t.status === filters.status) &&
+      (filters.type === 'all' || t.type === filters.type) &&
+      (filters.priority === 'all' || t.priority === filters.priority) &&
+      (!q || [t.title, t.reporter, t.assignee, ticketCode(t.id), String(t.id)].some(s => s.toLowerCase().includes(q))))
+    .sort((a, b) => filters.sort === 'priority' ? pr(b.priority) - pr(a.priority)
+      : filters.sort === 'created' ? new Date(b.createdAt) - new Date(a.createdAt)
+      : new Date(b.updatedAt) - new Date(a.updatedAt));
+}
+const ViewSwitch = active => `<div class="seg">
+  <button class="${active === 'tickets' ? 'is-active' : ''}" onclick="location.hash='#/tickets'">${Icon('list', 'icon--sm')}List</button>
+  <button class="${active === 'board' ? 'is-active' : ''}" onclick="location.hash='#/board'">${Icon('board', 'icon--sm')}Board</button></div>`;
+const FilterSelect = (key, list, all) => `<select class="select" style="width:auto;height:30px;font-size:12.5px" data-filter="${key}">
+  <option value="all">${all}</option>${list.map(x => `<option value="${x.v}" ${filters[key] === x.v ? 'selected' : ''}>${x.l}</option>`).join('')}</select>`;
+
+function renderTickets(){
+  $('#screen-tickets').innerHTML = `<div class="reveal">
+    <div class="page-head">
+      <div><h1 class="t-h1">Semua Tiket</h1><p class="muted" id="list-sub"></p></div>
+      ${ViewSwitch('tickets')}
+    </div>
+    <div class="toolbar">
+      <label class="input-group"><svg class="icon"><use href="#i-search"/></svg><input class="input" style="height:30px" id="list-search" placeholder="Filter judul, ID, orang…" value="${esc(filters.q)}"></label>
+      <div class="chips" id="status-chips"></div>
+      <span class="toolbar__spacer"></span>
+      ${FilterSelect('type', TYPE, 'Semua tipe')}
+      ${FilterSelect('priority', PRIORITY, 'Semua prioritas')}
+      <select class="select" style="width:auto;height:30px;font-size:12.5px" data-filter="sort">
+        <option value="updated" ${filters.sort === 'updated' ? 'selected' : ''}>Terbaru diperbarui</option>
+        <option value="created" ${filters.sort === 'created' ? 'selected' : ''}>Terbaru dibuat</option>
+        <option value="priority" ${filters.sort === 'priority' ? 'selected' : ''}>Prioritas tertinggi</option></select>
+    </div>
+    <div class="card table-wrap">
+      <div style="overflow-x:auto"><table class="table">
+        <thead><tr><th class="t-label col-title">Tiket</th><th class="t-label">Status</th><th class="t-label">Prioritas</th>
+          <th class="t-label hide-sm">Assignee</th><th class="t-label hide-sm">Pelapor</th><th class="t-label hide-sm">Diperbarui</th><th></th></tr></thead>
+        <tbody id="ticket-tbody">${SkeletonRows(6)}</tbody>
+      </table></div>
+      <div class="table-foot"><span id="list-count"></span><span class="mono">GET /api/v1/tickets</span></div>
+    </div>
+  </div>`;
+  $('#list-search').addEventListener('input', e => { filters.q = e.target.value; updateTable(); });
+  $$('[data-filter]', $('#screen-tickets')).forEach(s => s.addEventListener('change', e => { filters[s.dataset.filter] = e.target.value; updateTable(); }));
+  setTimeout(updateTable, 450); // tampilkan skeleton sebentar = simulasi loader
+}
+function updateTable(){
+  const rows = filtered(), body = $('#ticket-tbody'); if (!body) return;
+  if (!apiUp) {   // loader gagal → ErrorBoundary route
+    body.innerHTML = `<tr><td colspan="7" style="cursor:default">${EmptyState({icon:'cloud-off', tone:'danger', title:'Gagal memuat tiket',
+      text:'Server membalas: <span class="code">failed fetching ticket list</span>. Periksa koneksi lalu coba lagi.',
+      action:Button({text:'Coba lagi', variant:'primary', icon:'refresh', attrs:'data-action="retry"'})})}</td></tr>`;
+    $('#status-chips').innerHTML = ''; $('#list-sub').textContent = 'GET /api/v1/tickets → 500'; $('#list-count').textContent = 'Gagal memuat';
+    return;
+  }
+  const any = filters.q || filters.status !== 'all' || filters.type !== 'all' || filters.priority !== 'all';
+  body.innerHTML = rows.length ? rows.map(TicketRow).join('') : `<tr><td colspan="7" style="cursor:default">${
+    tickets.length === 0
+      ? EmptyState({title:'Belum ada tiket', text:'Tiket yang dibuat tim akan muncul di sini.', action:Button({text:'Buat tiket pertama', variant:'primary', icon:'plus', attrs:'data-action="create"'})})
+      : EmptyState({icon:'search', title:'Tidak ada yang cocok', text:'Coba ubah kata kunci atau reset filter.', action:Button({text:'Reset filter', icon:'refresh', attrs:'data-action="reset-filters"'})})
+  }</td></tr>`;
+  $('#status-chips').innerHTML = [{v:'all', l:'Semua'}, ...STATUS].map(s =>
+    `<button class="chip ${filters.status === s.v ? 'is-active' : ''}" data-chip="${s.v}">${s.l}<span class="n">${s.v === 'all' ? tickets.length : countBy('status', s.v)}</span></button>`).join('');
+  $('#list-sub').textContent = `${tickets.length} tiket · ${countBy('status', 'open')} open, ${tickets.length - countBy('status', 'done')} belum selesai`;
+  $('#list-count').textContent = `Menampilkan ${rows.length} dari ${tickets.length}${any ? ' (terfilter)' : ''}`;
+}
+</script>
+<style>
+/* <StatusStepper status> — progres open → done di header detail */
+.steps{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:20px}
+.step{display:flex; flex-direction:column; gap:7px; font-size:11.5px; color:var(--text-3); font-weight:500}
+.step i{height:4px; border-radius:2px; background:var(--sunken)}
+.step.is-done i{background:var(--text)} .step.is-done{color:var(--text-2)}
+.step.is-current i{background:var(--accent)} .step.is-current{color:var(--text); font-weight:600}
+</style>
+<script>
+/* =====================================================================
+   SCREEN: BOARD  (route: /board) — drag kartu = PATCH { status }
+   ===================================================================== */
+function renderBoard(){
+  const q = filters.q.toLowerCase();
+  $('#screen-board').innerHTML = `<div class="reveal">
+    <div class="page-head">
+      <div><h1 class="t-h1">Board</h1><p class="muted">Seret kartu antar kolom untuk mengubah status · <span class="code">PATCH /tickets/:id { status }</span></p></div>
+      ${ViewSwitch('board')}
+    </div>
+    <div class="board">${STATUS.map(s => {
+      const items = tickets.filter(t => t.status === s.v && (!q || t.title.toLowerCase().includes(q)));
+      return `<section class="col" data-drop="${s.v}">
+        <header class="col__head">${StatusBadge(s.v)}<span class="count">${items.length}</span>
+          ${s.v === 'open' ? Button({variant:'ghost', size:'sm', icon:'plus', attrs:'data-action="create" title="Tiket baru selalu berstatus open"'}) : ''}</header>
+        ${items.map(TicketCard).join('') || `<div class="empty" style="padding:28px 10px"><p class="subtle t-sm">Kosong — seret kartu ke sini</p></div>`}
+      </section>`; }).join('')}
+    </div></div>`;
+  let dragId = null;
+  $$('.tcard', $('#screen-board')).forEach(c => {
+    c.addEventListener('dragstart', e => { dragId = +c.dataset.id; c.classList.add('is-dragging'); e.dataTransfer.effectAllowed = 'move'; });
+    c.addEventListener('dragend', () => c.classList.remove('is-dragging'));
+  });
+  $$('.col', $('#screen-board')).forEach(col => {
+    col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('is-over'); });
+    col.addEventListener('dragleave', () => col.classList.remove('is-over'));
+    col.addEventListener('drop', async e => {
+      e.preventDefault(); col.classList.remove('is-over');
+      const t = tickets.find(x => x.id === dragId), to = col.dataset.drop;
+      if (!t || t.status === to) return;
+      const from = t.status; t.status = to; renderBoard(); refreshCounts();   // optimistic UI
+      try { await api.update(t.id, {status:to}); toast(`${ticketCode(t.id)} → ${label(STATUS, to)}`, 'PATCH 200'); }
+      catch (err) { t.status = from; renderBoard(); refreshCounts(); toast(err.error, err.status, 'error'); }
+    });
+  });
+}
+
+/* =====================================================================
+   SCREEN: DETAIL  (route: /tickets/:id) — GET /api/v1/tickets/:id
+   Properti di sidebar = PATCH inline per field
+   ===================================================================== */
+function renderDetail(id){
+  const t = tickets.find(x => x.id === id), el = $('#screen-detail');
+  if (!t){
+    el.innerHTML = `<div class="card reveal">${EmptyState({big:'404', title:'Tiket tidak ditemukan',
+      text:`Tiket ${ticketCode(id)} mungkin sudah dihapus atau ID-nya salah.`, action:`<a class="btn btn--secondary" href="#/tickets">${Icon('back')}Kembali ke daftar</a>`})}</div>`;
+    return;
+  }
+  const si = STATUS.findIndex(s => s.v === t.status);
+  const PropSelect = (field, list, value) => `<select class="select" data-patch="${field}">${list.map(x => `<option value="${x.v}" ${x.v === value ? 'selected' : ''}>${x.l}</option>`).join('')}</select>`;
+  el.innerHTML = `<div class="reveal">
+    <div class="page-head" style="align-items:center">
+      <a class="btn btn--ghost btn--sm" href="#/tickets">${Icon('back', 'icon--sm')}Semua tiket</a>
+      <div style="display:flex;gap:8px">
+        ${Button({text:'Edit', icon:'edit', attrs:`data-action="edit" data-id="${t.id}"`})}
+        ${Button({text:'Hapus', variant:'ghost', icon:'trash', attrs:`data-action="delete" data-id="${t.id}" style="color:var(--danger)"`})}
+      </div>
+    </div>
+    <div class="detail">
+      <article class="stub">
+        <div class="stub__head">
+          <div style="display:flex;align-items:center;gap:10px">${TicketId(t.id)}${TypeTag(t.type)}</div>
+          <h1 class="t-h1" style="margin-top:12px">${esc(t.title)}</h1>
+          <div class="stub__meta">${StatusBadge(t.status)}${PriorityIndicator(t.priority)}<span class="subtle t-sm">· dilaporkan ${esc(t.reporter)} ${relTime(t.createdAt)}</span></div>
+          <div class="steps">${STATUS.map((s, i) => `<div class="step ${i < si ? 'is-done' : i === si ? 'is-current' : ''}"><i></i>${s.l}</div>`).join('')}</div>
+        </div>
+        <div class="stub__perf"></div>
+        <div class="stub__body">
+          <div class="t-label" style="margin-bottom:12px">Deskripsi</div>
+          <div class="prose">${esc(t.description)}</div>
+        </div>
+      </article>
+      <aside class="card">
+        <div class="card__head"><h3 class="t-h3">Properti</h3><span class="t-label">auto-save</span></div>
+        <div class="props">
+          <div class="prop"><span class="t-label">Status</span>${PropSelect('status', STATUS, t.status)}</div>
+          <div class="prop"><span class="t-label">Prioritas</span>${PropSelect('priority', PRIORITY, t.priority)}</div>
+          <div class="prop"><span class="t-label">Tipe</span>${PropSelect('type', TYPE, t.type)}</div>
+          <div class="prop"><span class="t-label">Assignee</span><select class="select" data-patch="assignee"><option value="">Belum di-assign</option>${people().map(p => `<option ${p === t.assignee ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></div>
+          <div class="prop"><span class="t-label">Pelapor</span>${UserChip(t.reporter, 'sm')}</div>
+          <div class="prop"><span class="t-label">Dibuat</span><div class="ts"><span>${fmtDate(t.createdAt)}</span></div></div>
+          <div class="prop"><span class="t-label">Diperbarui</span><div class="ts"><span>${fmtDate(t.updatedAt)}</span><span class="subtle t-xs">${relTime(t.updatedAt)}</span></div></div>
+        </div>
+      </aside>
+    </div></div>`;
+  $$('[data-patch]', el).forEach(s => s.addEventListener('change', async () => {
+    s.disabled = true;
+    try { await api.update(t.id, {[s.dataset.patch]: s.value}); toast(`${ticketCode(t.id)} diperbarui`, 'PATCH 200'); }
+    catch (err) { toast(err.error, err.status, 'error'); }
+    renderDetail(t.id); refreshCounts();
+  }));
+}
+
+/* =====================================================================
+   <TicketFormDrawer> — satu komponen untuk create (POST) & edit (PATCH)
+   Aturan validasi = binding tag di CreateTicketRequest / UpdateTicketRequest
+   ===================================================================== */
+let formMode = 'create', editId = null;
+const RULES = {
+  title: v => v.trim().length >= 4 && v.trim().length <= 200,
+  description: v => v.trim().length >= 10,
+  reporter: v => v.trim().length >= 2 && v.trim().length <= 100,
+};
+const OptionCards = (name, list, iconOf) => list.map(x => `
+  <div class="option"><input type="radio" name="${name}" id="${name}-${x.v}" value="${x.v}">
+  <label for="${name}-${x.v}" style="--c:var(${iconOf(x.v)})">${TYPE.some(t => t.v === x.v) ? Icon(x.v) : PriorityIndicator(x.v).replace(/>[^<]*<\/span>$/, '></span>')}<span>${x.l}</span></label></div>`).join('');
+$('#opt-type').innerHTML = OptionCards('type', TYPE, v => '--ty-' + v);
+$('#opt-priority').innerHTML = OptionCards('priority', PRIORITY, v => '--pr-' + v);
+$('#f-status').innerHTML = STATUS.map(s => `<option value="${s.v}">${s.l}</option>`).join('');
+
+function openForm(mode, id){
+  formMode = mode; editId = id ?? null;
+  const f = $('#ticket-form'), t = tickets.find(x => x.id === id) || {type:'bug', priority:'medium', title:'', description:'', reporter:'', assignee:'', status:'open'};
+  f.reset(); $$('.field', f).forEach(x => x.classList.remove('has-error')); $('#form-alert').hidden = true;
+  f.title.value = t.title; f.description.value = t.description; f.reporter.value = t.reporter; f.assignee.value = t.assignee;
+  f.querySelector(`[name=type][value=${t.type}]`).checked = true;
+  f.querySelector(`[name=priority][value=${t.priority}]`).checked = true;
+  f.status.value = t.status;
+  const edit = mode === 'edit';
+  $('#form-eyebrow').textContent = edit ? `PATCH /api/v1/tickets/${id}` : 'POST /api/v1/tickets';
+  $('#form-title').textContent = edit ? `Edit ${ticketCode(id)}` : 'Buat tiket baru';
+  $('#form-submit').textContent = edit ? 'Simpan perubahan' : 'Buat tiket';
+  $('#status-field').hidden = !edit;
+  f.reporter.readOnly = edit;   // reporter tidak ada di UpdateTicketRequest
+  $('#reporter-hint').innerHTML = edit ? '<span>Pelapor tidak bisa diubah</span>' : '<span>2–100 karakter</span>';
+  $('#people').innerHTML = people().map(p => `<option value="${esc(p)}">`).join('');
+  updateCounters(); openOverlay('#form-overlay'); setTimeout(() => f.title.focus(), 80);
+}
+function updateCounters(){
+  const f = $('#ticket-form');
+  $('[data-counter=title]').textContent = `${f.title.value.length}/200`;
+  $('[data-counter=description]').textContent = `${f.description.value.trim().length} karakter`;
+}
+$('#ticket-form').addEventListener('input', e => {
+  updateCounters();
+  const fld = e.target.closest('.field[data-field]');
+  if (fld && RULES[e.target.name] && fld.classList.contains('has-error') && RULES[e.target.name](e.target.value)) fld.classList.remove('has-error');
+});
+$('#ticket-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, data = Object.fromEntries(new FormData(f));
+  let ok = true;
+  for (const k of Object.keys(RULES)) {
+    const bad = !RULES[k](data[k] ?? f[k].value);
+    f.querySelector(`[data-field=${k}]`).classList.toggle('has-error', bad); if (bad) ok = false;
+  }
+  if (!ok) { f.querySelector('.has-error input, .has-error textarea').focus(); return; }
+  const btn = $('#form-submit'); btn.classList.add('is-loading');
+  try {
+    if (formMode === 'create') {
+      const {status, ...req} = data;
+      const t = await api.create({...req, title:req.title.trim(), description:req.description.trim(), reporter:req.reporter.trim(), assignee:req.assignee.trim()});
+      closeOverlays(); toast(`${ticketCode(t.id)} berhasil dibuat`, 'POST 201'); location.hash = `#/tickets/${t.id}`;
+    } else {
+      const {reporter, ...req} = data;
+      await api.update(editId, {...req, title:req.title.trim(), description:req.description.trim(), assignee:req.assignee.trim()});
+      closeOverlays(); toast(`${ticketCode(editId)} diperbarui`, 'PATCH 200'); route();
+    }
+    refreshCounts();
+  } catch (err) {
+    $('#form-alert-msg').textContent = err.error; $('#form-alert').hidden = false;
+    $('#form-alert b').textContent = `${err.status} · ${err.status === 400 ? 'Validasi gagal' : 'Gagal menyimpan'}`;
+  } finally { btn.classList.remove('is-loading'); }
+});
+</script>
+<script>
+/* =====================================================================
+   SCREEN: UI STATES — semua kondisi yang harus di-handle tiap loader/action
+   ===================================================================== */
+function renderStates(){
+  const Frame = (title, comp, body) => `<div class="card"><div class="state-label"><b class="t-sm">${title}</b><span class="code">${comp}</span></div>${body}</div>`;
+  const sample = tickets[0] || {id:1, title:'Contoh tiket', type:'bug', priority:'high', status:'open', assignee:'', reporter:'Rina Wulandari', updatedAt:new Date().toISOString()};
+  $('#screen-states').innerHTML = `<div class="reveal">
+    <div class="page-head"><div><h1 class="t-h1">UI States</h1><p class="muted">Loading, kosong, error, dan validasi — pakai komponen yang sama di semua halaman.</p></div></div>
+    <div class="states-grid">
+      ${Frame('Loading — loader berjalan', '&lt;SkeletonRows/&gt;', `<table class="table"><tbody>${SkeletonRows(3)}</tbody></table>`)}
+      ${Frame('Kosong — GET /tickets → []', '&lt;EmptyState/&gt;', EmptyState({title:'Belum ada tiket', text:'Tiket yang dibuat tim akan muncul di sini.', action:Button({text:'Buat tiket pertama', variant:'primary', icon:'plus', attrs:'data-action="create"'})}))}
+      ${Frame('Filter tanpa hasil', '&lt;EmptyState icon="search"/&gt;', EmptyState({icon:'search', title:'Tidak ada yang cocok', text:'Coba ubah kata kunci atau reset filter.', action:Button({text:'Reset filter', icon:'refresh'})}))}
+      ${Frame('500 / server mati — ErrorBoundary', '&lt;EmptyState tone="danger"/&gt;', EmptyState({icon:'cloud-off', tone:'danger', title:'Gagal memuat tiket', text:'Server membalas: <span class="code">failed fetching ticket list</span>. Periksa koneksi lalu coba lagi.', action:Button({text:'Coba lagi', variant:'primary', icon:'refresh'})}))}
+      ${Frame('404 — GET /tickets/:id', '&lt;EmptyState big="404"/&gt;', EmptyState({big:'404', title:'Tiket tidak ditemukan', text:'Tiket mungkin sudah dihapus atau ID-nya salah.', action:`<a class="btn btn--secondary" href="#/tickets">${Icon('back')}Kembali ke daftar</a>`}))}
+      ${Frame('400 — validasi gagal (POST/PATCH)', '&lt;Field error/&gt; + &lt;Alert/&gt;', `<div class="card__body" style="display:flex;flex-direction:column;gap:14px">
+          <div class="alert alert--danger">${Icon('alert')}<div><b>400 · Validasi gagal</b><p>Judul terlalu pendek. Ubah pesan mentah gin <span class="code">Field validation for 'Title' failed on the 'min' tag</span> jadi pesan manusiawi.</p></div></div>
+          <div class="field has-error"><label class="field__label">Judul <em>*</em></label><input class="input" value="Bug"><div class="field__error">${Icon('alert', 'icon--sm')}<span>Judul minimal 4 karakter</span></div></div>
+        </div>`)}
+      ${Frame('Toast — hasil mutasi', '&lt;Toast tone/&gt;', `<div class="card__body" style="display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+          <div class="toast" style="animation:none"><span class="dot">${Icon('check', 'icon--sm')}</span><span>TKT-0042 berhasil dibuat</span><span class="mono" style="margin-left:auto">POST 201</span></div>
+          <div class="toast toast--error" style="animation:none"><span class="dot">${Icon('x', 'icon--sm')}</span><span>Tidak bisa terhubung ke server</span><span class="mono" style="margin-left:auto">503</span></div>
+        </div>`)}
+      ${Frame('Tombol — submit form', '&lt;Button loading disabled/&gt;', `<div class="card__body" style="display:flex;gap:8px;flex-wrap:wrap">
+          ${Button({text:'Buat tiket', variant:'primary'})}<button class="btn btn--primary is-loading">Buat tiket</button>
+          <button class="btn btn--primary" disabled>Buat tiket</button><button class="btn btn--secondary is-loading">Batal</button></div>`)}
+      ${Frame('Kartu & baris tiket', '&lt;TicketCard/&gt; &lt;TicketRow/&gt;', `<div class="card__body" style="background:var(--sunken)">${TicketCard(sample)}</div>`)}
+      ${Frame('API status — GET /health', '&lt;ApiStatus/&gt;', `<div class="card__body" style="display:flex;flex-direction:column;gap:8px">
+          <div class="api"><span class="api__dot"></span><b>API</b><span class="subtle">terhubung</span></div>
+          <div class="api is-down"><span class="api__dot"></span><b>API</b><span class="subtle">tidak terhubung</span></div></div>`)}
+    </div></div>`;
+}
+
+/* =====================================================================
+   SCREEN: DESIGN SYSTEM — token, tipografi, katalog komponen, peta endpoint
+   ===================================================================== */
+function renderSystem(){
+  const Sw = (name, v) => `<div class="swatch"><i style="--c:var(${v})"></i><div><b>${name}</b><span>${v}</span></div></div>`;
+  const Item = (name, code, demo) => `<div class="card ds-item"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${name}</b></div><div class="demo">${demo}</div><code>${code}</code></div>`;
+  const Section = (num, title, sub, body) => `<section class="ds-section"><header><span class="num">${num}</span><h2 class="t-h2">${title}</h2><span class="subtle t-sm">${sub}</span></header>${body}</section>`;
+  const Row = (m, path, screens, comps) => `<tr><td><span class="method method--${m.toLowerCase()}">${m}</span></td><td class="mono t-sm">${path}</td><td>${screens}</td><td class="muted">${comps}</td></tr>`;
+  $('#screen-system').innerHTML = `<div class="reveal">
+    <div class="page-head"><div><div class="t-label">Paper &amp; Ink · v1.0</div><h1 class="t-display" style="margin-top:10px">Design System</h1>
+      <p class="muted" style="max-width:620px">Kertas hangat, tinta hitam, satu aksen vermilion. Semua nilai adalah CSS variable — pindahkan ke <span class="code">@theme</span> di <span class="code">app/app.css</span> lalu pakai sebagai utility Tailwind.</p></div></div>
+
+    ${Section('01', 'Warna', 'token semantik, bukan hex mentah', `
+      <div class="t-label" style="margin:4px 0 10px">Inti</div>
+      <div class="swatches">${Sw('Background', '--bg')}${Sw('Surface', '--surface')}${Sw('Sunken', '--sunken')}${Sw('Border', '--border-strong')}${Sw('Ink / text', '--ink')}${Sw('Accent', '--accent')}${Sw('Danger', '--danger')}</div>
+      <div class="t-label" style="margin:20px 0 10px">Status · Prioritas · Tipe</div>
+      <div class="swatches">${Sw('open', '--st-open')}${Sw('in_progress', '--st-progress')}${Sw('in_review', '--st-review')}${Sw('done', '--st-done')}
+        ${Sw('low', '--pr-low')}${Sw('medium', '--pr-medium')}${Sw('high', '--pr-high')}${Sw('urgent', '--pr-urgent')}
+        ${Sw('bug', '--ty-bug')}${Sw('ui_ux', '--ty-ui_ux')}${Sw('feature', '--ty-feature')}${Sw('improvement', '--ty-improvement')}</div>`)}
+
+    ${Section('02', 'Tipografi', 'Bricolage Grotesque · Instrument Sans · JetBrains Mono', `
+      <div class="card"><div class="list-rows">
+        ${[['Display · 36/700', 't-display', 'Tiket yang rapi'], ['H1 · 28/700', 't-h1', 'Semua Tiket'], ['H2 · 20/600', 't-h2', 'Buat tiket baru'], ['H3 · 16/600', 't-h3', 'Properti'],
+           ['Body · 14/400', 't-body', 'Langkah reproduksi, hasil yang diharapkan, dan hasil aktual.'], ['Label · mono 11 caps', 't-label', 'Status · Prioritas'], ['Mono · ID & data', 'mono', 'TKT-0042 · PATCH 200']]
+          .map(([n, c, s]) => `<div class="list-row" style="grid-template-columns:180px 1fr;cursor:default"><span class="subtle t-xs mono">${n}</span><span class="${c}">${s}</span></div>`).join('')}
+      </div></div>`)}
+
+    ${Section('03', 'Komponen', 'satu fungsi di sini = satu React component', `<div class="ds-grid">
+      ${Item('Button', '&lt;Button variant="primary|accent|secondary|ghost|danger" size icon loading/&gt;', `${Button({text:'Primary', variant:'primary'})}${Button({text:'Accent', variant:'accent', icon:'plus'})}${Button({text:'Secondary'})}${Button({text:'Ghost', variant:'ghost'})}${Button({text:'Hapus', variant:'danger', icon:'trash'})}${Button({icon:'more', variant:'ghost'})}`)}
+      ${Item('StatusBadge', '&lt;StatusBadge status="open"/&gt;', STATUS.map(s => StatusBadge(s.v)).join(''))}
+      ${Item('PriorityIndicator', '&lt;PriorityIndicator priority="high"/&gt;', PRIORITY.map(p => PriorityIndicator(p.v)).join(''))}
+      ${Item('TypeTag', '&lt;TypeTag type="bug"/&gt;', TYPE.map(t => TypeTag(t.v)).join(''))}
+      ${Item('Avatar · UserChip · TicketId', '&lt;UserChip name/&gt; &lt;TicketId id/&gt;', `${UserChip('Rina Wulandari')}${UserChip('')}${TicketId(42)}`)}
+      ${Item('Input · Select (dalam Field)', '&lt;Field label hint error&gt;&lt;Input/&gt;&lt;/Field&gt;', `<div class="field" style="width:100%"><label class="field__label">Judul <em>*</em></label><input class="input" placeholder="Ketik judul…"><div class="field__hint"><span>4–200 karakter</span></div></div>`)}
+      ${Item('FilterChip · SegmentedControl', '&lt;FilterChip active count/&gt; &lt;SegmentedControl/&gt;', `<div class="chips"><button class="chip is-active">Semua<span class="n">12</span></button><button class="chip">Open<span class="n">4</span></button></div>${ViewSwitch('tickets').replace(/onclick="[^"]*"/g, '')}`)}
+      ${Item('OptionCards', '&lt;OptionCards name options value/&gt;', `<div class="options" style="grid-template-columns:repeat(2,1fr);width:100%">${OptionCards('demo-type', TYPE.slice(0, 2), v => '--ty-' + v).replace('type="radio"', 'type="radio" checked')}</div>`)}
+      ${Item('Alert', '&lt;Alert tone="danger|info" title/&gt;', `<div class="alert alert--info" style="width:100%">${Icon('states')}<div><b>Info</b><p>Filter dijalankan di client.</p></div></div>`)}
+      ${Item('Dialog · Drawer · Toast', 'useConfirm() · &lt;Drawer/&gt; · useToast()', `${Button({text:'Drawer', icon:'edit', attrs:'data-action="create"'})}${Button({text:'Confirm', variant:'danger', icon:'trash', attrs:`data-action="delete" data-id="${tickets[0]?.id ?? 0}"`})}${Button({text:'Toast', variant:'ghost', attrs:'data-action="demo-toast"'})}`)}
+    </div>`)}
+
+    ${Section('04', 'Peta endpoint → layar → komponen', 'semua route di backend/internal/router/router.go sudah punya UI', `
+      <div class="card table-wrap"><div style="overflow-x:auto"><table class="table map-table">
+        <thead><tr><th class="t-label">Method</th><th class="t-label">Endpoint</th><th class="t-label">Layar</th><th class="t-label">Komponen</th></tr></thead>
+        <tbody>
+          ${Row('GET', '/health', 'Sidebar (polling 30 dtk)', 'ApiStatus')}
+          ${Row('GET', '/api/v1/tickets', 'Overview · Semua Tiket · Board', 'StatCard, DataTable, TicketRow, FilterChip, KanbanColumn, TicketCard, SkeletonRows, EmptyState')}
+          ${Row('GET', '/api/v1/tickets/:id', 'Detail tiket', 'TicketStub, StatusStepper, PropertyList, EmptyState(404)')}
+          ${Row('POST', '/api/v1/tickets', 'Drawer “Buat tiket” (dari topbar, overview, board)', 'TicketFormDrawer mode="create", OptionCards, Field, Alert(400), Toast')}
+          ${Row('PATCH', '/api/v1/tickets/:id', 'Drawer edit · select inline di Detail · drag di Board', 'TicketFormDrawer mode="edit", Select, KanbanColumn (drop), Toast')}
+          ${Row('DELETE', '/api/v1/tickets/:id', 'Menu baris · tombol Hapus di Detail', 'DropdownMenu, ConfirmDialog, Toast')}
+        </tbody></table></div></div>`)}
+
+    ${Section('05', 'Struktur folder yang disarankan', 'React Router framework mode + Tailwind v4', `
+      <div class="card card__body"><pre class="mono t-sm" style="margin:0;line-height:1.8;color:var(--text-2);overflow-x:auto">app/
+├─ root.tsx                 <b style="color:var(--text)">AppShell</b>: Sidebar + Topbar + &lt;Outlet/&gt; + Toaster
+├─ routes/
+│  ├─ home.tsx              Overview     · loader GET /tickets
+│  ├─ tickets.tsx           Semua Tiket  · loader GET /tickets · action DELETE
+│  ├─ board.tsx             Board        · loader GET /tickets · action PATCH status
+│  └─ ticket-detail.tsx     Detail       · loader GET /tickets/:id · action PATCH / DELETE
+├─ components/
+│  ├─ ui/                   Button Card Field Input Select Textarea OptionCards Alert
+│  │                        Drawer ConfirmDialog Toast DropdownMenu SegmentedControl
+│  │                        FilterChip Avatar EmptyState Skeleton Icon
+│  ├─ ticket/               StatusBadge PriorityIndicator TypeTag TicketId TicketRow
+│  │                        TicketCard TicketStub StatusStepper TicketFormDrawer
+│  └─ layout/               Sidebar Topbar ApiStatus
+└─ lib/
+   ├─ api.ts                fetch wrapper → unwrap { data } · lempar { error }
+   ├─ ticket.ts             type Ticket + enum STATUS/PRIORITY/TYPE + label
+   └─ format.ts             relTime · fmtDate · ticketCode</pre></div>`)}
+  </div>`;
+}
+</script>
+<script>
+/* =====================================================================
+   OVERLAYS · TOAST · CONFIRM  (di React: <Drawer>, useConfirm(), useToast())
+   ===================================================================== */
+function openOverlay(sel){ const o = $(sel); o.classList.add('is-open'); o.setAttribute('aria-hidden', 'false'); }
+function closeOverlays(){ $$('.overlay').forEach(o => { o.classList.remove('is-open'); o.setAttribute('aria-hidden', 'true'); }); }
+function closeMenus(){ $$('.menu.is-open').forEach(m => m.classList.remove('is-open')); }
+function toast(msg, meta = '', tone = 'success'){
+  const el = document.createElement('div');
+  el.className = `toast ${tone === 'error' ? 'toast--error' : ''}`;
+  el.innerHTML = `<span class="dot">${Icon(tone === 'error' ? 'x' : 'check', 'icon--sm')}</span><span>${esc(msg)}</span><span class="mono" style="margin-left:auto">${esc(meta)}</span>`;
+  $('#toasts').appendChild(el);
+  setTimeout(() => { el.style.transition = 'opacity .3s'; el.style.opacity = 0; setTimeout(() => el.remove(), 300); }, 3200);
+}
+let deleteId = null;
+function openConfirm(id){
+  const t = tickets.find(x => x.id === id); if (!t) return;
+  deleteId = id;
+  $('#confirm-quote').innerHTML = `${TicketId(t.id)}<b class="t-sm" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.title)}</b>`;
+  openOverlay('#confirm-overlay');
+}
+$('#confirm-ok').addEventListener('click', async e => {
+  const btn = e.currentTarget; btn.classList.add('is-loading');
+  try {
+    await api.remove(deleteId); closeOverlays(); toast(`${ticketCode(deleteId)} dihapus`, 'DELETE 200');
+    location.hash.startsWith('#/tickets/') ? (location.hash = '#/tickets') : route();
+    refreshCounts();
+  } catch (err) { toast(err.error, err.status, 'error'); }
+  finally { btn.classList.remove('is-loading'); }
+});
+
+/* =====================================================================
+   ROUTER (hash) — di React Router: app/routes.ts
+   ===================================================================== */
+const SCREENS = {overview:[renderOverview, 'Overview'], tickets:[renderTickets, 'Semua Tiket'], board:[renderBoard, 'Board'], states:[renderStates, 'UI States'], system:[renderSystem, 'Design System']};
+let currentScreen = 'overview';
+function setNavActive(){
+  const href = currentScreen === 'detail' ? '#/tickets'
+    : currentScreen === 'tickets' && filters.status !== 'all' ? `#/tickets?status=${filters.status}` : `#/${currentScreen}`;
+  $$('.nav__item').forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === href));
+}
+function route(){
+  const [path, qs] = (location.hash.replace(/^#\/?/, '') || 'overview').split('?');
+  const parts = path.split('/');
+  let crumbs;
+  if (parts[0] === 'tickets' && parts[1]) {
+    currentScreen = 'detail'; const id = +parts[1];
+    renderDetail(id); crumbs = `<a href="#/tickets">Semua Tiket</a>${Icon('chev', 'icon--sm')}<b class="mono">${ticketCode(id)}</b>`;
+  } else {
+    currentScreen = SCREENS[parts[0]] ? parts[0] : 'overview';
+    if (currentScreen === 'tickets') filters.status = new URLSearchParams(qs).get('status') || 'all';
+    SCREENS[currentScreen][0]();
+    crumbs = `<span>Workspace</span>${Icon('chev', 'icon--sm')}<b>${SCREENS[currentScreen][1]}</b>`;
+  }
+  $('#crumbs').innerHTML = crumbs;
+  $$('.screen').forEach(s => s.classList.toggle('is-active', s.id === 'screen-' + currentScreen));
+  setNavActive(); closeMenus(); $('#sidebar').classList.remove('is-open'); window.scrollTo(0, 0);
+}
+function refreshCounts(){
+  $$('[data-count]').forEach(el => el.textContent = el.dataset.count === 'all' ? tickets.length : countBy('status', el.dataset.count));
+}
+
+/* =====================================================================
+   GLOBAL EVENTS
+   ===================================================================== */
+document.addEventListener('click', e => {
+  const t = e.target;
+  const menuBtn = t.closest('[data-menu]');
+  if (menuBtn) { const m = $('#menu-' + menuBtn.dataset.menu), open = m.classList.contains('is-open'); closeMenus(); m.classList.toggle('is-open', !open); return; }
+  if (!t.closest('.menu')) closeMenus();
+  const act = t.closest('[data-action]');
+  if (act) {
+    e.stopPropagation(); const id = +act.dataset.id; closeMenus();
+    ({
+      create: () => openForm('create'),
+      edit: () => openForm('edit', id),
+      delete: () => openConfirm(id),
+      open: () => location.hash = `#/tickets/${id}`,
+      copy: () => { navigator.clipboard?.writeText(ticketCode(id)).catch(() => {}); toast(`${ticketCode(id)} disalin`, 'clipboard'); },
+      'reset-filters': () => { Object.assign(filters, {q:'', status:'all', type:'all', priority:'all'}); $('#global-search').value = ''; history.replaceState(null, '', '#/tickets'); renderTickets(); setNavActive(); },
+      retry: () => route(),
+      'demo-toast': () => toast('Contoh notifikasi berhasil', 'PATCH 200'),
+    })[act.dataset.action]?.();
+    return;
+  }
+  const chip = t.closest('[data-chip]');
+  if (chip) { filters.status = chip.dataset.chip; history.replaceState(null, '', filters.status === 'all' ? '#/tickets' : `#/tickets?status=${filters.status}`); updateTable(); setNavActive(); return; }
+  if (t.closest('[data-close]') || t.classList.contains('overlay')) { closeOverlays(); return; }
+  const go = t.closest('[data-go]');
+  if (go && !t.closest('select, a, button')) location.hash = `#/tickets/${go.dataset.go}`;
+});
+document.addEventListener('keydown', e => {
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  if (e.key === 'Escape') { closeOverlays(); closeMenus(); }
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && $('#form-overlay').classList.contains('is-open')) $('#ticket-form').requestSubmit();
+  if (e.key === '/' && !typing) { e.preventDefault(); $('#global-search').focus(); }
+});
+$('#global-search').addEventListener('input', e => {
+  filters.q = e.target.value;
+  if (currentScreen === 'board') return renderBoard();
+  if (currentScreen !== 'tickets') { location.hash = '#/tickets'; return; }
+  const ls = $('#list-search'); if (ls) ls.value = filters.q; updateTable();
+});
+$('#menu-btn').addEventListener('click', () => $('#sidebar').classList.toggle('is-open'));
+
+/* Tema — localStorage hanya untuk preferensi per-viewer */
+function setTheme(mode){
+  document.documentElement.dataset.theme = mode;
+  $('#theme-toggle').innerHTML = `${Icon(mode === 'dark' ? 'sun' : 'moon', 'icon--sm')}<span>${mode === 'dark' ? 'Mode terang' : 'Mode gelap'}</span>`;
+  try { localStorage.setItem('dt-theme', mode); } catch {}
+}
+let saved = null; try { saved = localStorage.getItem('dt-theme'); } catch {}
+setTheme(saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+$('#theme-toggle').addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+
+/* Simulasi GET /health gagal → mutasi & list menampilkan error state */
+$('#api-toggle').addEventListener('click', () => {
+  apiUp = !apiUp;
+  $('#api-status').classList.toggle('is-down', !apiUp);
+  $('#api-label').textContent = apiUp ? 'terhubung' : 'tidak terhubung';
+  toast(apiUp ? 'API kembali terhubung' : 'Simulasi: API tidak terhubung', 'GET /health', apiUp ? 'success' : 'error');
+  if (currentScreen === 'tickets') renderTickets();
+});
+
+refreshCounts();
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+.DS_Store
+.env
+**/.env
+node_modules/
+.svelte-kit/
+build/
+
+# Go binaries
+backend/bin/
+backend/tmp/
+
+# Local AI agent skills
+.agents/
