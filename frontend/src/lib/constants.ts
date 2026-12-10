@@ -4,6 +4,9 @@ export const TICKET_PRIORITY_VALUES = ['low', 'medium', 'high', 'urgent'] as con
 
 export const TICKET_TYPE_VALUES = ['bug', 'ui_ux', 'feature', 'improvement'] as const;
 
+/** How /tickets renders the tickets (`?view=`). The first value is the default. */
+export const TICKET_VIEW_VALUES = ['list', 'board'] as const;
+
 export const TICKET_STATUS_OPTIONS = [
 	{ value: 'open', label: 'Open' },
 	{ value: 'in_progress', label: 'In Progress' },

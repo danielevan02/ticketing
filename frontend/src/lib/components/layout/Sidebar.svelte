@@ -63,6 +63,8 @@
 	let routeId = $derived(page.route.id);
 	let statusParam = $derived(page.url.searchParams.get('status'));
 	let isTicketsPage = $derived(routeId === '/tickets');
+	let isBoardView = $derived(isTicketsPage && page.url.searchParams.get('view') === 'board');
+	let isListView = $derived(isTicketsPage && !isBoardView);
 
 	let menuSections: NavSection[] = $derived([
 		{
@@ -77,14 +79,14 @@
 				{
 					label: 'All Tickets',
 					path: '/tickets',
-					isActive: isTicketsPage && !statusParam,
+					isActive: isListView && !statusParam,
 					icon: List,
 					count: counts.all
 				},
 				{
 					label: 'Board',
-					path: '/board',
-					isActive: routeId?.startsWith('/board') ?? false,
+					path: '/tickets?view=board',
+					isActive: isBoardView,
 					icon: Kanban
 				}
 			]
@@ -94,7 +96,7 @@
 			items: TICKET_STATUS_OPTIONS.map((option) => ({
 				label: option.label,
 				path: `/tickets?status=${option.value}` as const,
-				isActive: isTicketsPage && statusParam === option.value,
+				isActive: isListView && statusParam === option.value,
 				dotClass: STATUS_DOT_CLASSES[option.value],
 				count: counts[option.value]
 			}))

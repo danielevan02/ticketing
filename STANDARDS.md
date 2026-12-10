@@ -32,9 +32,8 @@ frontend/src/
 │   ├── +layout.server.ts         # counts per status + /health
 │   ├── +layout.svelte            # Sidebar + Topbar + TicketFormDrawer + {@render children()}
 │   ├── +page.svelte              # /         → Overview
-│   ├── board/+page.svelte        # /board    → Kanban Board
 │   └── tickets/
-│       ├── +page.server.ts       # /tickets  → load (filter dari URL) + actions create/delete
+│       ├── +page.server.ts       # /tickets  → load (filter + ?view=list|board dari URL) + actions create/delete
 │       └── +page.svelte
 │
 └── lib/                          # diimport lewat alias #lib/...
@@ -42,6 +41,7 @@ frontend/src/
     ├── types.ts                  # Domain types (100% sinkron dgn backend/internal/ticket/model.go)
     ├── schemas.ts                # Zod: createTicket, updateTicket, ticketFilter
     ├── format.ts                 # Pure helpers: formatTicketCode, getOptionLabel
+    ├── url.ts                    # updateSearch: ubah query string tanpa kehilangan param lain
     ├── theme.ts                  # Light/dark helpers (key harus sama dgn script di app.html)
     ├── server/                   # SERVER-ONLY (dijaga SvelteKit, tidak bisa diimport dari client)
     │   ├── http.ts               # apiRequest (timeout, unwrap { data }), ApiError, checkApiHealth

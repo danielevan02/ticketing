@@ -1,12 +1,14 @@
 import type {
 	TICKET_PRIORITY_VALUES,
 	TICKET_STATUS_VALUES,
-	TICKET_TYPE_VALUES
+	TICKET_TYPE_VALUES,
+	TICKET_VIEW_VALUES
 } from '#lib/constants.ts';
 
 export type TicketStatus = (typeof TICKET_STATUS_VALUES)[number];
 export type TicketPriority = (typeof TICKET_PRIORITY_VALUES)[number];
 export type TicketType = (typeof TICKET_TYPE_VALUES)[number];
+export type TicketView = (typeof TICKET_VIEW_VALUES)[number];
 
 export type Ticket = {
 	id: number;

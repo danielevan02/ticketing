@@ -3,9 +3,10 @@ import {
 	TICKET_PRIORITY_VALUES,
 	TICKET_STATUS_VALUES,
 	TICKET_TITLE_MAX_LENGTH,
-	TICKET_TYPE_VALUES
+	TICKET_TYPE_VALUES,
+	TICKET_VIEW_VALUES
 } from '#lib/constants.ts';
-import type { CreateTicketInput, TicketFilter, UpdateTicketInput } from '#lib/types.ts';
+import type { CreateTicketInput, TicketFilter, TicketView, UpdateTicketInput } from '#lib/types.ts';
 
 const ticketStatusSchema = z.enum(TICKET_STATUS_VALUES, { error: 'Invalid ticket status' });
 const ticketPrioritySchema = z.enum(TICKET_PRIORITY_VALUES, { error: 'Invalid ticket priority' });
@@ -40,3 +41,8 @@ export const ticketFilterSchema = z.object({
 	priority: ticketPrioritySchema.optional().catch(undefined),
 	q: z.string().trim().optional().catch(undefined)
 }) satisfies z.ZodType<TicketFilter>;
+
+/** Parses `?view=`; anything missing or invalid falls back to the list view. */
+export const ticketViewSchema = z
+	.enum(TICKET_VIEW_VALUES)
+	.catch('list') satisfies z.ZodType<TicketView>;

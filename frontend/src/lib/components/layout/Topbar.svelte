@@ -6,6 +6,7 @@
 	import Button from '#lib/components/ui/Button.svelte';
 	import Kbd from '#lib/components/ui/Kbd.svelte';
 	import { formatTicketCode } from '#lib/format.ts';
+	import { updateSearch } from '#lib/url.ts';
 	import type { RouteIdWithSearchOrHash } from '$app/types';
 
 	type Props = {
@@ -31,8 +32,10 @@
 		const routeId: string | null = page.route.id;
 
 		if (routeId === '/') return { parent: 'Workspace', current: 'Overview' };
-		if (routeId === '/tickets') return { parent: 'Workspace', current: 'All Tickets' };
-		if (routeId === '/board') return { parent: 'Workspace', current: 'Board' };
+		if (routeId === '/tickets') {
+			const isBoardView = page.url.searchParams.get('view') === 'board';
+			return { parent: 'Workspace', current: isBoardView ? 'Board' : 'All Tickets' };
+		}
 		if (routeId?.startsWith('/tickets/')) {
 			const ticketId = page.url.pathname.split('/').at(-1) ?? '';
 			return { parent: 'All Tickets', parentPath: '/tickets', current: formatTicketCode(ticketId) };
@@ -47,6 +50,7 @@
 		const target = event.target as HTMLElement | null;
 		const isTyping =
 			target?.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target?.tagName ?? '');
+			
 		if (isTyping) return;
 
 		event.preventDefault();
@@ -56,18 +60,11 @@
 	function handleSearchSubmit(event: SubmitEvent) {
 		event.preventDefault();
 
-		const target = page.route.id === '/board' ? '/board' : '/tickets';
-		const isSamePage = page.route.id === target;
-		// One-off local builder, no reactivity needed.
-		// eslint-disable-next-line svelte/prefer-svelte-reactivity
-		const params = new URLSearchParams(isSamePage ? page.url.search : '');
+		// Keep the current filters and view when searching from /tickets itself.
+		const currentSearch = page.route.id === '/tickets' ? page.url.search : '';
+		const search = updateSearch(currentSearch, { q: searchQuery.trim() });
 
-		const query = searchQuery.trim();
-		if (query) params.set('q', query);
-		else params.delete('q');
-
-		const qs = params.toString();
-		void goto(resolve(qs ? (`${target}?${qs}` as const) : target));
+		void goto(resolve(`/tickets${search}`));
 	}
 </script>
 
