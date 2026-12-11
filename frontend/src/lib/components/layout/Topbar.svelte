@@ -50,7 +50,7 @@
 		const target = event.target as HTMLElement | null;
 		const isTyping =
 			target?.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target?.tagName ?? '');
-			
+
 		if (isTyping) return;
 
 		event.preventDefault();
