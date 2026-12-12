@@ -12,6 +12,7 @@
 		TICKET_TYPE_OPTIONS
 	} from '#lib/constants.ts';
 	import FilterDropdown from '#lib/components/ui/FilterDropdown.svelte';
+	import TicketList from '#lib/components/ticket/TicketList.svelte';
 
 	type ViewOption = {
 		value: TicketView;
@@ -110,7 +111,6 @@
 			</div>
 		</div>
 
-		<!-- TODO: <TicketList tickets={data.tickets} /> -->
-		<p class="text-text-2">{data.tickets.length} tickets</p>
+		<TicketList tickets={data.tickets} />
 	{/if}
 </div>

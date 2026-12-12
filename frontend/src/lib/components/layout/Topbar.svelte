@@ -9,6 +9,8 @@
 	import { updateSearch } from '#lib/url.ts';
 	import type { RouteIdWithSearchOrHash } from '$app/types';
 
+	type StaticPath = Exclude<RouteIdWithSearchOrHash, `${string}[${string}]${string}`>;
+
 	type Props = {
 		onOpenSidebar: () => void;
 		onCreateTicket: () => void;
@@ -16,7 +18,7 @@
 
 	type Breadcrumb = {
 		parent: string;
-		parentPath?: RouteIdWithSearchOrHash;
+		parentPath?: StaticPath;
 		current: string;
 	};
 
@@ -36,9 +38,13 @@
 			const isBoardView = page.url.searchParams.get('view') === 'board';
 			return { parent: 'Workspace', current: isBoardView ? 'Board' : 'All Tickets' };
 		}
-		if (routeId?.startsWith('/tickets/')) {
-			const ticketId = page.url.pathname.split('/').at(-1) ?? '';
-			return { parent: 'All Tickets', parentPath: '/tickets', current: formatTicketCode(ticketId) };
+		if (routeId === '/tickets/[id]') {
+			const ticketId = page.params.id ?? '';
+			return {
+				parent: 'All Tickets',
+				parentPath: '/tickets',
+				current: formatTicketCode(ticketId)
+			};
 		}
 		return { parent: 'Workspace', current: 'DevTicketing' };
 	});

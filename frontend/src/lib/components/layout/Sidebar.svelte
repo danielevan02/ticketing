@@ -11,6 +11,8 @@
 	import type { TicketCounts, TicketStatus } from '#lib/types.ts';
 	import type { RouteIdWithSearchOrHash } from '$app/types';
 
+	type StaticPath = Exclude<RouteIdWithSearchOrHash, `${string}[${string}]${string}`>;
+
 	type Props = {
 		counts?: TicketCounts;
 		isOpen?: boolean;
@@ -19,7 +21,7 @@
 
 	type NavItem = {
 		label: string;
-		path: RouteIdWithSearchOrHash;
+		path: StaticPath;
 		isActive: boolean;
 		icon?: Component<{ class?: string }>;
 		dotClass?: string;
@@ -95,7 +97,7 @@
 			title: 'Status',
 			items: TICKET_STATUS_OPTIONS.map((option) => ({
 				label: option.label,
-				path: `/tickets?status=${option.value}` as const,
+				path: `/tickets?status=${option.value}`,
 				isActive: isListView && statusParam === option.value,
 				dotClass: STATUS_DOT_CLASSES[option.value],
 				count: counts[option.value]
@@ -140,10 +142,10 @@
 		{/each}
 	</nav>
 
-	<div class="mt-auto flex border-t border-dashed border-border-strong pt-3.5">
+	<div class="mt-auto flex gap-1.5 border-t border-dashed border-border-strong pt-3">
 		<span
 			class={[
-				'inline-flex items-center gap-2 rounded-md border px-2.5 py-2',
+				'inline-flex flex-1 items-center gap-2 rounded-md border px-2.5 py-2',
 				isApiHealth ? 'border-border bg-surface' : 'border-danger/30 bg-danger-soft/40'
 			]}
 		>
@@ -159,12 +161,9 @@
 					{isApiHealth ? 'connected' : 'disconnected'}
 				</span>
 			</span>
-
-			<span class="font-mono text-[11px] text-text-3">/health</span>
 		</span>
 
 		<Button
-			class="ml-auto"
 			icon={theme === 'dark' ? Sun : Moon}
 			aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
 			onclick={handleToggleTheme}
